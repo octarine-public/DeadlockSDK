@@ -582,6 +582,14 @@ declare class Entity {
 	 */
 	public get HitboxBounds(): Nullable<AABB>
 	/**
+	 * Where the game stands the overlay it draws this unit's health bar in, as world axes from
+	 * {@link Position}: read from the overlay the game placed, so every offset the game applies is
+	 * in it, sideways ones included. The module answers it along the unit's own axes, and it is
+	 * turned by the unit's yaw this frame, so it turns with the unit as the game's overlay does.
+	 * Undefined for a unit the game hangs no overlay over.
+	 */
+	public get UnitStatusOrigin(): Nullable<Vector3>
+	/**
 	 * Starts loading the model {@link ModelName} names and, once it loads, fills
 	 * {@link ModelData}, the bone lists and the model's part of {@link BoundingBox}. Until a hull
 	 * or the model's bounds arrive, the box is a placeholder 100 units wide and 50 tall. The SDK

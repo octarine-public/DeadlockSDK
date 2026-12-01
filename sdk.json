@@ -6,8 +6,8 @@
 		"shared-sdk": "7ecc6e8",
 		"source2-sdk": "4bd2d16",
 		"menu-sdk": "b52b0b4",
-		"deadlock-sdk": "55d16d9"
+		"deadlock-sdk": "c60448f"
 	},
 	"files": 643,
-	"treeHash": "sha256:9a4a2daaa5893329c60c44a17970340eefe02e1a4b37700d4f043be2e7e24534"
+	"treeHash": "sha256:a0cb4a7e687992dc9dc02563dbcfcecfd3ff5a59a0e4854c4e6d7a744d33a970"
 }

@@ -3,9 +3,9 @@
 	"game": "deadlock",
 	"dir": "DeadlockSDK",
 	"layers": {
-		"shared-sdk": "6e98d18",
-		"source2-sdk": "7b025b0",
-		"menu-sdk": "2ecc8da",
+		"shared-sdk": "2bf1c1e",
+		"source2-sdk": "0847fb7",
+		"menu-sdk": "81efa71",
 		"deadlock-sdk": "2ee0901"
 	},
 	"files": 647,

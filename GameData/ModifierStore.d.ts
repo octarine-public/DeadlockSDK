@@ -34,7 +34,10 @@ declare class ModifierStore {
 	 * gives it for an id the data lacks.
 	 */
 	public static readonly empty: ModifierStore
-	/** Every modifier's data by {@link SubclassID}, refilled on each `ServerInfo` event. */
+	/**
+	 * Every modifier's data by {@link SubclassID}, filled on the first `ServerInfo` and
+	 * refilled when a server names another addon.
+	 */
 	public static readonly globalStorage: Map<number, ModifierStore>
 	/** The modifier whose {@link SubclassID} is `subClassID`, or {@link empty} for none. */
 	public static GetStoreBySubclassID(subClassID: number): ModifierStore

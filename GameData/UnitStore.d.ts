@@ -8,8 +8,9 @@ interface IStatScaling {
 }
 /**
  * One hero's or NPC's entry in the game's unit data (`scripts/heroes.vdata_c` and
- * `scripts/npc_units.vdata_c`), all of which is reloaded on every `ServerInfo` event. Image paths
- * are game paths: a `file://{images}/` one comes as `panorama/images/` with its compiled extension.
+ * `scripts/npc_units.vdata_c`), all of which is loaded on the first `ServerInfo` and again when a
+ * server names another addon. Image paths are game paths: a `file://{images}/` one comes as
+ * `panorama/images/` with its compiled extension.
  */
 declare class UnitStore {
 	/** The id a unit networks to name this entry: a hash of {@link Name}. */

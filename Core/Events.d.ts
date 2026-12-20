@@ -318,8 +318,10 @@ interface NativeEventsMap {
  */
 interface EventsMap {
 	/**
-	 * Fires on every `ServerInfo`, after the SDK has reloaded the game's unit, ability, modifier
-	 * and misc data and the localized names of abilities, items and heroes.
+	 * Fires on every `ServerInfo`, once the game's unit, ability, modifier and misc data and the
+	 * localized names of abilities, items and heroes are loaded. They are read on the first
+	 * connection and again only when a server names another addon; otherwise the stores are the
+	 * ones the previous connection had.
 	 */
 	UnitAbilityDataUpdated: []
 	/**

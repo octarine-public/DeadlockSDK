@@ -12,7 +12,10 @@
 declare class NeutralMeleeStore {
 	/** The entry's name in `modifiers.vdata`, the one `UnitStore.NeutralMelee` gives. */
 	public readonly Name: string
-	/** Every neutral melee entry by {@link Name}, refilled on each `ServerInfo` event. */
+	/**
+	 * Every neutral melee entry by {@link Name}, filled on the first `ServerInfo` and
+	 * refilled when a server names another addon.
+	 */
 	public static readonly globalStorage: Map<string, NeutralMeleeStore>
 	/** The melee entry named `name`, or nothing where the data declares none by that name. */
 	public static GetStoreByName(name: string): Nullable<NeutralMeleeStore>

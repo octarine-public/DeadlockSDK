@@ -143,7 +143,10 @@ declare class AbilityStore {
 	 * it for a name the data lacks.
 	 */
 	public static readonly empty: AbilityStore
-	/** Every ability's and item's data by {@link Name}, refilled on each `ServerInfo` event. */
+	/**
+	 * Every ability's and item's data by {@link Name}, filled on the first `ServerInfo` and
+	 * refilled when a server names another addon.
+	 */
 	public static readonly globalStorage: Map<string, AbilityStore>
 	/** The data of the ability or item named `name`; `undefined` where the data has none. */
 	public static GetAilityStoreByName(name: string): Nullable<AbilityStore>

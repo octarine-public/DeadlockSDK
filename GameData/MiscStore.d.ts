@@ -11,7 +11,10 @@ declare class MiscStore {
 	public readonly SubclassID: number
 	/** The entry's name in `misc.vdata`, which an entity built from it takes as its `Name`. */
 	public readonly Name: string
-	/** Every entry by {@link SubclassID}, refilled on each `ServerInfo` event. */
+	/**
+	 * Every entry by {@link SubclassID}, filled on the first `ServerInfo` and
+	 * refilled when a server names another addon.
+	 */
 	public static globalStorage: Map<number, MiscStore>
 	/**
 	 * The store of no entry: an empty name, zeros and the error model. An entity holds it until

@@ -25,8 +25,22 @@ declare class CCameraManager {
 	public get Position(): Vector3
 }
 
-/** The game's camera, with {@link SetAngles} to turn it. */
+/**
+ * The game's camera, with {@link SetAngles} to turn it and {@link SetAspectRatio} to stretch its
+ * picture.
+ */
 interface CDeadlockCameraManager extends CCameraManager {
+	/** The width-to-height ratio set by {@link SetAspectRatio}, 0 while the game keeps its own. */
+	get AspectRatio(): number
+	/**
+	 * Draws the world at `ratio`, width to height, from the next frame on; 0 gives the game its
+	 * own back. The horizontal scale alone changes: a ratio below the window's widens everything
+	 * on screen, one above it narrows it, and the height stays. All scripts share one value, the
+	 * last one set. `false`, with nothing changed, for a negative ratio or one that is not finite.
+	 * @example
+	 * CameraSDK.SetAspectRatio(4 / 3)
+	 */
+	SetAspectRatio(ratio: number): boolean
 	/**
 	 * Turns the camera to `angles`: pitch clamped to -89..89, yaw brought into 0..360, roll 0.
 	 * `angles` itself is left as it is; a pitch or yaw that is not finite turns nothing.

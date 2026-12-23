@@ -14,6 +14,11 @@ declare class npc_trooper_neutral extends npc_trooper {
 	/** Always `true`, whatever its team. */
 	public get IsNeutral(): boolean
 	/**
+	 * Souls this neutral is worth when it dies now, before any share between heroes; it grows with
+	 * each full minute of the match (`GameRules.NeutralReward`).
+	 */
+	public get SoulReward(): number
+	/**
 	 * The melee this neutral swings, as its data has it; nothing for one that swings none - a
 	 * Sinner's Sacrifice, or a camp whose data forbids melee.
 	 */

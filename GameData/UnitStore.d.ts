@@ -105,6 +105,17 @@ declare class UnitStore {
 	 */
 	public readonly SightRangePlayers: number
 	/**
+	 * Souls a neutral is worth as the match begins (`m_flGoldReward`): 43 for a weak one, 85 for a
+	 * normal and 189 for a strong one; 0 where the data gives none. `GameRules.NeutralReward`
+	 * gives the souls of this moment.
+	 */
+	public readonly GoldReward: number
+	/**
+	 * Percent of {@link GoldReward} the neutral gains with each full minute of the match
+	 * (`m_flGoldRewardBonusPercentPerMinute`); 0 where the data gives none.
+	 */
+	public readonly GoldRewardGrowth: number
+	/**
 	 * The melee a neutral swings, by the name of its `modifiers.vdata` entry
 	 * (`m_sNeutralMelee`, read through `NeutralMeleeStore`); empty for a unit that swings none,
 	 * a camp whose data forbids melee (`m_bNoMelee`) included.

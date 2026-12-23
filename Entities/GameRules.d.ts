@@ -100,4 +100,13 @@ declare class CGameRules extends Entity {
 	 * during a pause.
 	 */
 	public get GameTime(): number
+	/**
+	 * Souls a neutral with the data `unit` is worth when it dies now, before any share between
+	 * heroes: `UnitStore.GoldReward`, grown by `GoldRewardGrowth` percent of it with each full
+	 * minute on the match clock. 0 in Street Brawl, where neutrals pay nothing.
+	 * @example
+	 * const store = UnitStore.GetUintStoreByName("neutral_trooper_strong")
+	 * const souls = store && GameRules?.NeutralReward(store)
+	 */
+	public NeutralReward(unit: UnitStore): number
 }

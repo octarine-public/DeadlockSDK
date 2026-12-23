@@ -52,7 +52,8 @@ interface CDeadlockCameraManager extends CCameraManager {
 	 * Draws the world at `ratio`, width to height, from the next frame on; 0 gives the game its
 	 * own back. The horizontal scale alone changes: a ratio below the window's widens everything
 	 * on screen, one above it narrows it, and the height stays. All scripts share one value, the
-	 * last one set. `false`, with nothing changed, for a negative ratio or one that is not finite.
+	 * last one set. `false`, with nothing changed, for a negative ratio, one that is not finite or
+	 * on a host that cannot hold it.
 	 * @example
 	 * CameraSDK.SetAspectRatio(4 / 3)
 	 */

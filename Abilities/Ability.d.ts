@@ -4,7 +4,11 @@
  * damage comes from, a bonus and a multiplier on it, and what the weapon damage bonuses depend on.
  */
 interface IDamageOptions {
-	/** Which of the ability's properties the damage comes from; `Damage` when left out. */
+	/**
+	 * Which of the ability's properties the damage comes from; when left out the one the ability
+	 * deals its hit from now - `Damage` for most, `DamageHeavyMelee` for a Puddle Punch at its third
+	 * tier.
+	 */
 	propName?: string
 	/**
 	 * Added to the scaled damage before `multiplier`, when that comes to more than 0; 0 when left
@@ -97,8 +101,8 @@ declare class Ability extends Entity {
 	 */
 	public ChargeRechargeEnd: number
 	/**
-	 * The data ids (`AbilityStore.SubclassID`) of the abilities imbued into this item, as one is
-	 * into Echo Shard (`upgrade_ability_power_shard.Renews`).
+	 * The data ids (`AbilityStore.SubclassID`) of the abilities imbued into this item. Empty for an
+	 * item of another player's hero: `Player.Imbuements` names those of everyone's.
 	 */
 	public readonly ImbuedAbilities: number[]
 	/** When the wind-up {@link InCastDelay} reports began, in game time; 0 outside one. */
@@ -154,8 +158,8 @@ declare class Ability extends Entity {
 	/** When the ability was last selected or deselected. */
 	public readonly SelectedChangedTime = 0
 	/**
-	 * Whether this is the server's own entity; `false` for a stand-in. An ability entity reaches
-	 * its owner alone, so for every other hero the SDK stands one in, with real name, data, owner,
+	 * Whether this is the server's own entity; `false` for a stand-in. Most ability entities reach
+	 * their owner alone, so for every other hero the SDK stands one in, with real name, data, owner,
 	 * slot and upgrades. A stand-in ultimate's cooldown is the one the controller networks; other
 	 * cooldowns, and the charges, wind-up and channel, are what `AbilityCooldownTracker` estimates
 	 * from the casts it sees. Every other networked field keeps its default.
@@ -172,13 +176,14 @@ declare class Ability extends Entity {
 	 */
 	public CooldownStart: number
 	/**
-	 * 0 until the ability is unlocked, then 1 plus every upgrade tier it holds; an item's
-	 * corruption does not count. `AbilityLevelChanged` fires when it changes.
+	 * 0 until the ability is unlocked, then 1 plus every upgrade tier it holds; that an item is
+	 * corrupted or came from the Christmas Broker does not count. `AbilityLevelChanged` fires
+	 * when it changes.
 	 */
 	public Level: number
 	/**
-	 * The upgrades the ability holds: bit `i` for tier `i` of `Upgrades`, and bit 6 (64) for a
-	 * corrupted item (`IsCorrupted`).
+	 * The upgrades the ability holds: bit `i` for tier `i` of `Upgrades`, bit 6 (64) for a
+	 * corrupted item (`IsCorrupted`) and bit 7 (128) for one the Christmas Broker gave.
 	 */
 	public UpgradeBits: number
 	/**
@@ -234,8 +239,8 @@ declare class Ability extends Entity {
 	public get ProjectileTriggerRadius(): number
 	/**
 	 * How fast the ability's projectile falls, in world units a second squared: the world's
-	 * gravity (`sv_gravity`) times the projectile's own `m_flGravityScale`; 0 for one that flies
-	 * straight.
+	 * gravity (`sv_gravity`) times the `m_flGravityScale` the projectile's data writes, 0 where it
+	 * writes none. Most of those fly straight, but not all: Vindicta's Stake falls all the same.
 	 */
 	public get ProjectileGravity(): number
 	/**
@@ -306,22 +311,28 @@ declare class Ability extends Entity {
 	 */
 	public get BulletSpeedBonus(): number
 	/**
-	 * Whether the ability has charges: its upgraded `AbilityCharges` is above 0. Its damage then
-	 * counts the items' charged-ability bonuses (`GetAbilityDamage`).
+	 * Whether the ability has charges: its upgraded `AbilityCharges` is above 0, or an item imbued
+	 * on it gives it some, as Omnicharge Signet does.
 	 */
 	public get IsCharged(): boolean
 	/**
+	 * The most charges the ability holds: what its data gives it (`AbilityCharges`) or an item
+	 * imbued on it does, and what its owner's items add, as Rapid Recharge's 2; 0 for one without
+	 * charges ({@link IsCharged}).
+	 */
+	public get MaxCharges(): number
+	/**
 	 * The damage a cast deals before its target answers, fractional as the game deals it: the
-	 * upgraded `Damage` (or `options.propName`) plus its scale times the owner's value of the
-	 * stat the data scales it by, plus `flatBonus`, times `multiplier`; 0 for a missing property
-	 * or a sum of 0 or less before `flatBonus`. That value is every weapon damage percent (with
-	 * `options.distance` and `options.target`), the boon count, the hero's own melee damage with
-	 * every bonus, or another stat with the items' charged-ability bonus if this `IsCharged`.
+	 * upgraded property `options.propName` names with what the owner's stats make of it, as
+	 * `GetScaledValue` gives it, plus `flatBonus`, times `multiplier`; 0 for a missing property or
+	 * a sum of 0 or less before `flatBonus`. A property the data scales by weapon damage counts the
+	 * weapon damage percents `options.distance` and `options.target` bring too.
 	 */
 	public GetAbilityDamage(options?: IDamageOptions): number
 	/**
-	 * Whether the item is corrupted (`ABILITY_UPGRADE_BIT_CORRUPTED`): its data's
-	 * `AbilityStore.CorruptedUpgrades` are layered on top of it.
+	 * Whether the item is corrupted (`ABILITY_UPGRADE_BIT_CORRUPTED`): a corrupted shop item,
+	 * with its data's `AbilityStore.CorruptedUpgrades` layered on top of it, or one taken at the
+	 * Christmas Broker's booth, whose data has none.
 	 */
 	public get IsCorrupted(): boolean
 	/**
@@ -333,40 +344,53 @@ declare class Ability extends Entity {
 	public GetUpgradedProperty(name: string): Nullable<IUpgradedProperty>
 	/**
 	 * The kind of damage this ability's `propName` deals: bullet damage for a property its data
-	 * scales by weapon damage (`EBaseWeaponDamageIncrease`) - Gutshot, Chimera Mk1's blast, Scrap
-	 * Grenade -, spirit damage for any other, Kinetic Carbine's charged shot too. A wrapper names
-	 * the pure damage its ability deals.
+	 * scales by weapon damage (Gutshot, Scrap Grenade), melee damage for one it scales by melee
+	 * damage (Puddle Punch, Rend), spirit damage for any other, Kinetic Carbine's charged shot too.
+	 * A wrapper names the kind its data does not tell: Crackshot's bullet damage, the pure damage of
+	 * Focus Lens. Without `propName`, the kind of the hit `GetDamage` counts.
 	 */
 	public GetDamageType(propName?: string): EDamageType
 	/**
-	 * What a cast takes off `target`'s health, fractional as the game deals it: `GetAbilityDamage`
-	 * at the owner's distance to the target unless `options.distance`, with what the owner adds
-	 * by the target's state (`ModifierManager.GetTargetBonus`), dealt as the kind `GetDamageType`
-	 * names (`GetDealtDamage`), plus the bursts the owner's items add to a spirit hit
-	 * (`GetProcDamage`), less the target's barrier; never below 0. Without a target, the cast's
-	 * own damage.
+	 * What a cast takes off `target`'s health, never below 0: `GetAbilityDamage` at the owner's
+	 * distance to the target unless `options.distance`, as the kind `GetDamageType` names, through
+	 * the target's resistance, barrier and damage reductions (`GetDealtDamage`), plus the bursts
+	 * the owner's items add to a spirit hit (`GetProcDamage`). Without a target, the cast's own
+	 * damage. 0 on a hero that turns the hit away: a bullet while it reflects them, all but pure
+	 * damage in Riposte, whose guard lets damage over time through (`PlayerPawn.IsRiposting`).
 	 */
 	public GetDamage(target: Nullable<PlayerPawn>, options?: IDamageOptions): number
 	/**
 	 * `raw` damage of `type` from this ability as the game reports it reaching `target`, the
-	 * `PreDamage` of its `UnitDamage`: under the owner's outgoing multipliers (`OutgoingScale`)
-	 * and the incoming damage increases the target wears (`ModifierManager.DamageTakenScale`),
-	 * before resistance.
+	 * `PreDamage` of its `UnitDamage`: under everything that changes the owner's damage
+	 * (`ModifierManager.GetDamageDealtScale`) and the incoming damage increases the target wears
+	 * against the owner (`ModifierManager.GetDamageTakenScale`), before resistance.
 	 */
 	public GetPreDamage(raw: number, target: PlayerPawn, type?: EDamageType): number
 	/**
-	 * `raw` damage of this ability as it lands on `target`, before any barrier: as it reaches the
-	 * target (`GetPreDamage`) and through the target's resistance to `type`'s damage
-	 * (`ModifierManager.GetResist`), bullet or spirit - nothing resists pure damage -, with the
-	 * rows the owner's debuffs on the target add beside the hit (`ModifierManager.GetAmplification`).
+	 * `raw` damage of this ability as it lands on `target` without a barrier: as it reaches the
+	 * target (`GetPreDamage`), through the target's resistance to `type`'s damage
+	 * (`ModifierManager.GetDamageResist`) and the damage reductions it wears
+	 * (`ModifierManager.GetDamageLeftScale`). 0 on a target `type` does nothing to now
+	 * (`Entity.IsImmuneTo`).
 	 */
 	public GetDealtDamage(raw: number, target: PlayerPawn, type?: EDamageType): number
 	/**
-	 * The burst this item adds to a spirit hit of another of its owner's abilities that deals
-	 * `dealt` to `target`; 0 for an ability that adds none. `GetDamage` adds it for each of the
-	 * owner's other abilities and items.
+	 * The burst this item adds to a spirit hit of another of its owner's abilities, as it lands on
+	 * `target` without a barrier; 0 for an ability that adds none. `GetDamage` adds it for each of
+	 * the owner's items the hit sets off, but not the hit Quicksilver Reload and Mercurial Magnum
+	 * add to the ability they are imbued on.
+	 * @param dealt what the hit takes off `target`'s health
+	 * @param sent the hit as its owner sends it, before anything `target` wears or resists; `dealt`
+	 * when left out
 	 */
-	public GetProcDamage(_dealt: number, _target: PlayerPawn): number
+	public GetProcDamage(_dealt: number, _target: PlayerPawn, _sent?: number): number
+	/**
+	 * The share this item leaves of a hit of `type` an enemy lands on its owner, coming at
+	 * `reached` damage before the owner's resistance (`GetPreDamage`): Spellbreaker's cut of a
+	 * heavy spirit hit. 1 for an ability that takes nothing off. `GetDamage` counts every one of
+	 * its target's.
+	 */
+	public GetIncomingScale(_reached: number, _type: EDamageType): number
 	/**
 	 * What this ability adds to one of its owner's shots landing on `target` after flying
 	 * `travel` world units, on a weak point when `weakPoint`, as it lands - through the target's
@@ -375,8 +399,9 @@ declare class Ability extends Entity {
 	 * `citadel_ability_primary_weapon.GetBulletDamage` counts every one of its owner's.
 	 * @param hits how many of the shot's bullets land; every one that can
 	 * (`citadel_ability_primary_weapon.HitsPerShot`) when left out
+	 * @param weapon the gun that fires; the owner's primary weapon when left out
 	 */
-	public GetBulletProcDamage(_target: PlayerPawn, _travel: number, _weakPoint: boolean, _hits?: number): number
+	public GetBulletProcDamage(_target: PlayerPawn, _travel: number, _weakPoint: boolean, _hits?: number, _weapon?: citadel_ability_primary_weapon): number
 	/**
 	 * The weapon damage percent this ability adds to its owner's weapon damage against `target`
 	 * right now beyond what its data registers for good - gun bullets, the abilities that deal
@@ -385,6 +410,13 @@ declare class Ability extends Entity {
 	 * `ModifierManager.GetTargetBonus` counts it; 0 for an ability that adds none.
 	 */
 	public GetWeaponDamageBonus(_target: PlayerPawn): number
+	/**
+	 * The percent this ability adds to every hit of `type` its owner lands on `target` right now,
+	 * whatever deals it, beyond what its data registers for good: what Wish You Were Here adds to
+	 * the spirit damage of a hit on a far hero. `ModifierManager.GetDamageDealtScale` counts it;
+	 * 0 for an ability that adds none, below 0 for one that takes some off.
+	 */
+	public GetDamageBonus(_target: PlayerPawn, _type: EDamageType): number
 	/** `false` for every ability: no ability class overrides it. */
 	public get IsInnate(): boolean
 	/** `false` for every ability: no ability class overrides it. */
@@ -425,9 +457,17 @@ declare class Ability extends Entity {
 	 */
 	public get CooldownPercent(): number
 	/**
-	 * How far the ability can be cast, in world units: its upgraded `AbilityCastRange`, or the
-	 * property its class reads instead, with the owner's spirit range bonus; 0 where the data
-	 * gives none.
+	 * Seconds from one cast to the next while the ability has charges left, less what its owner's
+	 * items take off, as Rapid Recharge does. It is the whole cooldown where the data gives no time
+	 * of its own, as for an ability that has its charges from Omnicharge Signet, and for one that
+	 * earns them, as Card Trick does, which no item makes quicker; a cooldown that ends sooner ends
+	 * the wait with it.
+	 */
+	public get TimeBetweenCharges(): number
+	/**
+	 * How far the ability can be cast, in world units: its `AbilityCastRange`, or the property its
+	 * class reads instead, as `GetScaledValue` gives it - with the owner's spirit range bonus for
+	 * all but a few; 0 where the data gives none.
 	 */
 	public get CastRange(): number
 	/**
@@ -437,11 +477,12 @@ declare class Ability extends Entity {
 	 */
 	public get Reach(): number
 	/**
-	 * A property of this ability as the game applies it: its upgraded value with the owner's bonus
-	 * to the spirit stat the data scales it by - spirit radius for an area, spirit range for a
-	 * length, as `ModifierManager.GetBonusStat` adds it up from items and modifiers, and spirit
-	 * duration for a duration. A property the data scales by none of them is its upgraded value,
-	 * as `GetSpecialValue` gives.
+	 * A property of this ability as the game applies it: its upgraded value with what the owner's
+	 * stats make of it, each stat the data scales it by in turn (`IAbilityProperty.ScaleStats`) and
+	 * what an item gives this ability alone among them. A cooldown and the time between charges
+	 * come before the percentages that reduce them; the charges ({@link MaxCharges} counts those),
+	 * reload speed and build-up rate are left out. A property the data scales by nothing is what
+	 * `GetSpecialValue` gives; 0 for one the data lacks.
 	 * @example
 	 * const aura = ability.GetScaledValue("Radius")
 	 */
@@ -458,13 +499,13 @@ declare class Ability extends Entity {
 	/** The charges the ability has left, as {@link RemainingCharges} holds them. */
 	public get CurrentCharges(): number
 	/**
-	 * The value of the property `specialName` with every upgrade the ability holds, without its
-	 * owner's bonuses (`GetScaledValue` adds the spirit ones); 0 for a property the data lacks.
+	 * The value of the property `specialName` with every upgrade the ability holds, without what
+	 * its owner's stats make of it (`GetScaledValue`); 0 for a property the data lacks.
 	 */
 	public GetSpecialValue(specialName: string): number
 	/**
-	 * The duration a property applies for after caster duration bonuses and, when supplied,
-	 * the target's debuff resistance.
+	 * How long, in seconds, what the property gives lasts: as `GetScaledValue` gives it, less the
+	 * debuff resistance of `target` where one is named (`ModifierManager.DebuffResist`).
 	 */
 	public GetDuration(target?: Nullable<PlayerPawn>, propertyName?: string): number
 	/**
@@ -486,9 +527,10 @@ declare class Ability extends Entity {
 	 */
 	public get IsPressing(): boolean
 	/**
-	 * Whether the data lets the ability be cast while its owner is busy with an action
-	 * (`CASTABLE_WHILE_BUSY`, `CAST_EVEN_IF_BUSY_AND_EXCLUSIVE`): the game casts a press of it at
-	 * once, neither queuing nor dropping it.
+	 * Whether the ability can be cast while its owner is busy with an action now: the game casts a
+	 * press of it at once, neither queuing nor dropping it. The data lets it
+	 * (`CASTABLE_WHILE_BUSY`) as long as no ability it marks exclusive winds up, channels or
+	 * recovers, or whatever the owner does (`CAST_EVEN_IF_BUSY_AND_EXCLUSIVE`).
 	 */
 	public get CastsWhileBusy(): boolean
 	/**
@@ -542,14 +584,16 @@ declare class Ability extends Entity {
 	public Confirm(cmd: UserCmd): boolean
 	/**
 	 * Whether a cast of this ability can start now, on `target` when given: it `IsReady`, its owner
-	 * is alive and neither stunned, asleep, command-restricted nor silenced (for an item: muted or
-	 * with items disabled), nor kept from movement abilities when this is one, and the target is
-	 * neither invulnerable nor out of the game.
+	 * is alive, no state on the owner refuses this ability - a stun, a silence, for an item a mute,
+	 * for a movement ability a root, whatever the data names (`AbilityStore.InterruptingStates`) -,
+	 * and the target is neither invulnerable nor out of the game. An ability the data keeps from a
+	 * silence or a command restriction casts through it, as Riposte's counterattack does.
 	 */
 	public CanBeCasted(target?: Nullable<Entity>): boolean
 	/**
 	 * Whether a cast of this ability from where its owner stands reaches `target`: the owner alive,
-	 * neither stunned nor silenced, and the target's hull within `Reach`, where one limits it.
+	 * neither stunned nor kept from casting it by a silence, a mute or a state that holds back its
+	 * combat or signature abilities, and the target's hull within `Reach`, where one limits it.
 	 */
 	public CanHit(target: Entity): boolean
 }

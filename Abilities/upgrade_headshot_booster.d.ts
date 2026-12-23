@@ -1,4 +1,7 @@
 // AUTO-GENERATED - do not edit.
-/** The Headshot Booster item. */
-declare class upgrade_headshot_booster extends Item {
+/**
+ * Headshot Booster: once it is off cooldown, its owner's next headshot on an enemy hero deals
+ * `HeadShotBonusDamage` more.
+ */
+declare class upgrade_headshot_booster extends HeadshotItem {
 }

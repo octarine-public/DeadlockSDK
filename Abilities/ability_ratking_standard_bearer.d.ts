@@ -20,6 +20,12 @@ declare class ability_ratking_standard_bearer extends Ability {
 	 */
 	public get ExplodeTimer(): number
 	/**
+	 * Seconds the banner's blast keeps whoever it hits in the air on level ground: thrown up at
+	 * `m_flTossSpeed` and pulled down by `m_flTossGravityScale` of the world's gravity
+	 * (`sv_gravity`) until they land.
+	 */
+	public get TossDuration(): number
+	/**
 	 * Whether Rule, Ratannia! runs, from its wind-up until the banner lands: the wind-up hands
 	 * over to the carry through a tick of channelling, and while the banner is carried its
 	 * trigger holds the ultimate's slot and a primary-fire press plants the banner where Rat

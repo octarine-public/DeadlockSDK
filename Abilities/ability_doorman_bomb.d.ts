@@ -7,7 +7,7 @@ declare class ability_doorman_bomb extends Ability {
 	public get AOERadius(): number
 	/**
 	 * Seconds from the bell's throw to its blast, unless a bullet sets it off first
-	 * (`ProjectileFuse`).
+	 * (`ProjectileFuse`), spirit duration bonuses applied.
 	 */
 	public get Fuse(): number
 	/** How close to the bell a bullet has to pass to set it off, in world units. */

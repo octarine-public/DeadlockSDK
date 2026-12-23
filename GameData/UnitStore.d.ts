@@ -42,21 +42,12 @@ declare class UnitStore {
 	 * the data gives neither.
 	 */
 	public readonly ModelName: string
-	/**
-	 * The model path the data gives as `m_strPublicModelName`; `models/dev/error.vmdl` when it
-	 * gives none.
-	 */
-	public readonly PublicModelName: string
-	/** The hero's top bar image (`m_strTopBarImage`); empty when the data gives none. */
-	public readonly TopBarImage: string
 	/** The unit's minimap image (`m_strMinimapImage`); empty when the data gives none. */
 	public readonly MinimapImage: string
 	/** The unit's small icon (`m_strIconImageSmall`); empty when the data gives none. */
 	public readonly IconImageSmall: string
 	/** The hero's card icon (`m_strIconHeroCard`); empty when the data gives none. */
 	public readonly IconHeroCard: string
-	/** The hero's selection image (`m_strSelectionImage`); empty when the data gives none. */
-	public readonly SelectionImage: string
 	/** How far the hero is through development; only a released hero is picked in a normal match. */
 	public readonly DevelopmentState: EHeroDevState
 	/**
@@ -78,17 +69,21 @@ declare class UnitStore {
 	public readonly IsInDevelopment: boolean
 	/** Whether the hero's data sets `m_bNeedsTesting`. */
 	public readonly NeedsTesting: boolean
-	/** Whether the hero's data sets `m_bAssignedPlayersOnly`. */
-	public readonly AssignedPlayersOnly: boolean
 	/** Whether the hero's data sets `m_bLimitedTesting`. */
 	public readonly LimitedTesting: boolean
 	/** Whether {@link DevelopmentState} is `EHeroDevState_PreRelease`. */
 	public readonly PrereleaseOnly: boolean
 	/** The hero's role, Marksman to Healer; `EHeroType.None` when the data names none of these. */
 	public readonly HeroType: EHeroType
-	/** The unit's maximum health from its data; `undefined` when the data gives none. */
+	/**
+	 * The maximum health the unit's data gives, before the match raises it (`npc_base.MaxHP` has
+	 * what a unit stands with); `undefined` when the data gives none.
+	 */
 	public readonly MaxHealth: Nullable<number>
-	/** The unit's collision radius in world units; 0 when the data gives none. */
+	/**
+	 * The collision radius the data gives the unit, in world units; 0 where it gives none, as for
+	 * most heroes. The radius of a hero in the world is `PlayerPawn.CollisionRadius`.
+	 */
 	public readonly CollisionRadius: number
 	/** How long one jackpot cycle of a Sinner's Sacrifice runs at its slow speed, in seconds. */
 	public readonly VaultMiniGameTime: number
@@ -121,8 +116,17 @@ declare class UnitStore {
 	 * a camp whose data forbids melee (`m_bNoMelee`) included.
 	 */
 	public readonly NeutralMelee: string
-	/** What the hero gains on each boon, keyed by stat (`m_mapStandardLevelUpUpgrades`). */
+	/**
+	 * What the hero gains on each boon, keyed by stat (`m_mapStandardLevelUpUpgrades`). The data
+	 * gives melee damage as the light melee's; the heavy one gains as much more as it starts with.
+	 */
 	public readonly LevelUpStats: Map<EStatsType, number>
+	/**
+	 * What each boon adds to a bullet of the hero's alternative gun (Shiv's, Viscous' and Yamato's
+	 * second one, Silver's claws) and to a full charge of Deadman Danny's, in place of the main
+	 * gun's gain in {@link LevelUpStats}; 0 for most heroes.
+	 */
+	public readonly AltFireDamagePerBoon: number
 	/** The hero's base stats from `m_mapStartingStats`, keyed by the EStatsType they name. */
 	public readonly StartingStats: Map<EStatsType, number>
 	/**

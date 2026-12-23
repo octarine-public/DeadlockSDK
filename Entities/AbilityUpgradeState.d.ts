@@ -8,7 +8,8 @@ interface AbilityUpgradeState {
 	get ItemID(): number
 	/**
 	 * The packed upgrade state, laid out as an ability's own: bit 16 set once it is unlocked, one
-	 * bit from 17 up per upgrade bought, bit 23 on a corrupted item. 1 when the entry has none.
+	 * bit from 17 up per upgrade bought, bit 23 on a corrupted item, bit 24 on one the Christmas
+	 * Broker gave. 1 when the entry has none.
 	 */
 	get UpgradeInfo(): bigint
 }

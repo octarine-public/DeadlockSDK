@@ -1,7 +1,8 @@
 // AUTO-GENERATED - do not edit.
 /**
  * Jettison Fuel: sprays fuel that shreds bullet resist, building up to a backblast that knocks
- * Deadman Danny backwards.
+ * Deadman Danny backwards. `GetDamage` counts a second of the spray, bullet damage; the
+ * backblast's is `ScorchDamage`, spirit damage.
  */
 declare class ability_deadpack_flamethrower extends Ability {
 	/** Whether fuel is being sprayed. */

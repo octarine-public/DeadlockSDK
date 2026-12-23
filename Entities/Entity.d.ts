@@ -29,8 +29,8 @@ declare class Entity {
 	/** Current health; 0 until the server sends it. */
 	public HP: number
 	/**
-	 * Maximum health as the entity itself networks it. {@link MaxHP} is the one to read: heroes
-	 * and NPCs take theirs from elsewhere.
+	 * Maximum health as the entity itself networks it. {@link MaxHP} is the one to read: a hero's
+	 * comes from its player.
 	 */
 	public readonly BaseMaxHP: number
 	/** Rate the entity's animation plays at; 1 until the server sends one. */
@@ -221,8 +221,8 @@ declare class Entity {
 	/** The entity's index: the low bits of its {@link Handle}, its key in `AllEntitiesAsMap`. */
 	public get Index(): number
 	/**
-	 * Maximum health: a hero's from its player, an NPC's from its unit data where that has one,
-	 * otherwise {@link BaseMaxHP}.
+	 * Maximum health: a hero's from its player, any other unit's {@link BaseMaxHP}; an NPC's unit
+	 * data stands in while that is 0.
 	 */
 	public get MaxHP(): number
 	/** Whether the entity wears a modifier named `name`. */
@@ -300,7 +300,7 @@ declare class Entity {
 	public get IsNeutral(): boolean
 	/**
 	 * The radius {@link NearestHullDistance} takes off the distance to the entity's position: 0
-	 * here, a hero's from its unit data.
+	 * here, half the width of its hull for a hero.
 	 */
 	public get CollisionRadius(): number
 	/**
@@ -359,6 +359,12 @@ declare class Entity {
 	 * ends, so nothing dealt before then kills it.
 	 */
 	public get IsUnkillable(): boolean
+	/**
+	 * Whether nothing damages the unit now: it is invulnerable ({@link IsInvulnerable}), or takes
+	 * no damage from anyone (`MODIFIER_STATE_NO_INCOMING_DAMAGE`), as Christmas Truce and a
+	 * Mistletoe rescue keep a hero. {@link IsImmuneTo} asks about one kind of damage.
+	 */
+	public get IsDamageImmune(): boolean
 	/** Whether the unit is riding a zipline (`MODIFIER_STATE_USING_ZIPLINE`). */
 	public get IsUsingZipline(): boolean
 	/**
@@ -408,9 +414,10 @@ declare class Entity {
 	/** Whether the unit cannot dash (`MODIFIER_STATE_DASH_DISABLED`). */
 	public get IsDashDisabled(): boolean
 	/**
-	 * Whether the unit carries the movement-ability restriction an Abrams toss leaves. The game
-	 * still takes every ability press under it; `IsMovementSilenced` is what keeps movement
-	 * abilities from casting.
+	 * Whether the unit carries the movement-ability restriction an Abrams toss leaves: it cannot
+	 * dash (`AbilityStore.InterruptingStates` names the state for the dash alone), and the game
+	 * takes every other ability press. `IsMovementSilenced` is what keeps movement abilities from
+	 * casting.
 	 */
 	public get IsMovementAbilityDisabled(): boolean
 	/**
@@ -440,6 +447,16 @@ declare class Entity {
 	public get IsStatusImmune(): boolean
 	/** Whether tech damage cannot hurt the unit (`MODIFIER_STATE_TECH_DAMAGE_INVULNERABLE`). */
 	public get IsTechDamageInvulnerable(): boolean
+	/**
+	 * Whether damage of `type` does nothing to the unit now: any damage while it
+	 * {@link IsDamageImmune}, spirit damage while it {@link IsTechDamageInvulnerable}, as Santa's
+	 * Suit keeps its wearer, or under `MODIFIER_STATE_TECH_INVULNERABLE`, and bullet damage under
+	 * `MODIFIER_STATE_BULLET_INVULNERABLE`. A unit bullets fly through is not among them:
+	 * {@link IsIgnoringBullets} tells it.
+	 * @example
+	 * const wasted = target.IsImmuneTo(EDamageType.Spirit)
+	 */
+	public IsImmuneTo(type: EDamageType): boolean
 	/** Whether the unit is in a burrow channel (`MODIFIER_STATE_DIGGER_BURROW_CHANNEL`). */
 	public get IsBurrowed(): boolean
 	/** Whether the unit's model is not drawn (`MODIFIER_STATE_DO_NOT_DRAW_MODEL`). */
@@ -452,7 +469,11 @@ declare class Entity {
 	 * Shadow Weave outright. A revealed unit reads false. Its position is networked while hidden.
 	 */
 	public get IsInvisible(): boolean
-	/** Whether the unit's parry is active (`MODIFIER_STATE_PARRY_ACTIVE`). */
+	/**
+	 * Whether the unit's parry is active (`MODIFIER_STATE_PARRY_ACTIVE`). A hero parrying with
+	 * Counterspell ready takes nothing from spirit hits and from other heroes' abilities, damage
+	 * over time aside; `Ability.GetDamage` counts such a hit in full all the same.
+	 */
 	public get IsParryActive(): boolean
 	/** Whether the unit cannot jump (`MODIFIER_STATE_JUMP_DISABLED`). */
 	public get IsJumpDisabled(): boolean

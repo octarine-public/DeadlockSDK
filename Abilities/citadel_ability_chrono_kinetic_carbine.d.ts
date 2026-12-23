@@ -1,7 +1,8 @@
 // AUTO-GENERATED - do not edit.
 /**
  * Kinetic Carbine: Paradox loads a charged shot that her next primary fire shoots; it grows in
- * damage and slow for `MaxChargeDuration` after the cast.
+ * damage and slow for `MaxChargeDuration` after the cast. While she holds it fully charged, her
+ * dashes and jumps in the air reach `AirMoveIncreasePercent` percent farther.
  */
 declare class citadel_ability_chrono_kinetic_carbine extends Ability {
 	/** Whether the shot is loaded and charging, until primary fire shoots it. */

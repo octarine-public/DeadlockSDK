@@ -7,4 +7,6 @@
 declare class ability_bullet_flurry extends Ability {
 	/** Whether the dance runs: from the end of the cast delay until its duration is up. */
 	public get IsActive(): boolean
+	/** Bullet damage: the dance deals nothing but her gun's shots. */
+	public GetDamageType(): EDamageType
 }

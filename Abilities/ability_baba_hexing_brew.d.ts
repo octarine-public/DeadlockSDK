@@ -1,19 +1,20 @@
 // AUTO-GENERATED - do not edit.
 /**
- * Baba's Brew. The pot's effect cycles Barrier, Silence, Fire while she brews; once it is ready
- * ({@link IsBrewed}) its throw, `ability_baba_hexing_brew_throw`, holds this slot, primary fire
- * throws the pot and aim-down-sights pauses or resumes the brewing ({@link TogglePause}). The
- * pot flies through heroes and bursts within {@link AOERadius} of where it meets the world,
- * giving the allies there the Barrier or the enemies the Silence or the Fire.
+ * Baba's Brew. The pot's effect cycles through Barrier, Silence and Fire while she brews, in an
+ * order of its own for every brew ({@link InEffect}); once it is ready ({@link IsBrewed}) its
+ * throw, `ability_baba_hexing_brew_throw`, holds this slot, primary fire throws the pot and
+ * aim-down-sights pauses or resumes the brewing ({@link TogglePause}). The pot flies through
+ * heroes and bursts within {@link AOERadius} of where it meets the world, giving the allies there
+ * the Barrier or the enemies the Silence or the Fire.
  */
 declare class ability_baba_hexing_brew extends Ability {
-	/** Effect the brew would apply if thrown now. */
+	/** The effect the brew holds while paused and once its pot is thrown; `None` while it brews. */
 	public readonly BrewEffect: EBabaBrewEffect
 	/** Whether brewing is paused, holding {@link BrewEffect} where it is. */
 	public readonly IsBrewLocked: boolean
-	/** Game time at which brewing was last paused. */
+	/** The game time brewing was paused at; 0 while it goes on. */
 	public readonly BrewLockTime: number
-	/** Seconds the brew has spent paused. */
+	/** Seconds the brew has spent paused, a pause that is still on left out. */
 	public readonly BrewPausedTime: number
 	/**
 	 * How far around where the pot bursts its effect reaches, in world units, spirit radius
@@ -35,12 +36,11 @@ declare class ability_baba_hexing_brew extends Ability {
 	 */
 	public get IsBrewed(): boolean
 	/**
-	 * Whether the unpaused brew is in `effect`'s phase with at least `margin` seconds to either
-	 * boundary, so a pause sent now still lands on it. Brewing time is the channel's time minus
-	 * every pause. Nothing is ready before `BrewTime`; after it the effect cycles Barrier,
-	 * Silence, Fire, each phase ending at its own lock time, and starts over once Fire ends. The
-	 * server networks {@link BrewEffect} only once the brew is paused or thrown, which is why the
-	 * phase is read off the clock.
+	 * Whether the unpaused brew is in `effect`'s phase with at least `margin` seconds to either end
+	 * of it: with `GameState.InputLag` for the margin, a pause sent now lands on it. From `BrewTime`
+	 * on the three effects take turns, each for its window (`BarrierWindow`, `SilenceWindow`,
+	 * `FireWindow`), in an order that `ChannelStartTime` decides and that lasts for the brew. On a
+	 * stand-in (`IsNetworked`) that time is an estimate, and the order may be another.
 	 */
 	public InEffect(effect: EBabaBrewEffect, margin?: number): boolean
 	/**

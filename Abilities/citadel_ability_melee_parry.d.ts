@@ -1,6 +1,7 @@
 // AUTO-GENERATED - do not edit.
 /**
- * The parry every hero has, on its own key: the block stands for its active time once up.
+ * The parry every hero has, on its own key: the block stands for its active time once up, and
+ * slows the hero by `ParryMoveSpeed` percent for as long.
  * @example
  * const parry = local.GetAbilityByClass(citadel_ability_melee_parry)
  * if (parry !== undefined && !parry.IsPressing && parry.CanBeCasted()) {
@@ -10,6 +11,11 @@
 declare class citadel_ability_melee_parry extends Ability {
 	/** When the last parry began. */
 	public readonly ParryStartTime: number
+	/**
+	 * How long the last parry's block stands, in seconds from {@link ParryStartTime}. It grows
+	 * while an owner of Return To Sender keeps the key down.
+	 */
+	public readonly ParryActiveTime: number
 	/**
 	 * Whether the last parry caught a blow; it stays up until the next cast. It says nothing about
 	 * whether the parry can be cast again: a caught hero's swing hands the cooldown straight back,
@@ -21,6 +27,8 @@ declare class citadel_ability_melee_parry extends Ability {
 	 * actually caught something, so a rising edge is the game's own word that a block connected.
 	 */
 	public readonly ParrySuccessEndTime: number
+	/** The game time the last parry's block stands until. */
+	public get BlockEndTime(): number
 	/**
 	 * The parry key (`IN_ABILITY_HELD`), which `PressKey` taps: one press edge on one command.
 	 * The ability sits in an innate slot no slot key casts.

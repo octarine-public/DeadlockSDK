@@ -7,7 +7,7 @@
 declare class ability_chessmaster_forkpiece extends Ability {
 	/** Whether the rooks are out. */
 	public readonly IsActive: boolean
-	/** How far the rooks slide before they stop, with the spirit bonus the data scales it by. */
+	/** How far the rooks slide before they stop: further with every boon and with spirit range. */
 	public get Reach(): number
 	/** Whether `target` is still immune from the last rook hit: rooks pass through it then. */
 	public IsImmune(target: Entity): boolean

@@ -9,17 +9,21 @@ declare class PickupItemSpawner extends Entity {
 	 * `MiscStore.empty` until that arrives, and for a subclass the data lacks.
 	 */
 	public MiscStore: MiscStore
-	/** Seconds between spawns, from the misc data's `m_flSpawnInterval`; 0 where it has none. */
+	/** Whether a pickup from this spawner lies there to be taken. */
+	public readonly IsPowerupActive: boolean
+	/** Seconds between spawns, from the misc data's `m_flRespawnTime`; 300 where it has none. */
 	public get SpawnInterval(): number
 	/**
 	 * Second of match time (`GameRules.GameTime`) the first spawn comes at, from the misc data's
-	 * `m_flInitialSpawnTime`; 0 where it has none.
+	 * `m_flInitialSpawnTime`; 0 where it has none, below 0 where it spawns nothing on its own.
 	 */
 	public get InitialSpawnTime(): number
 	/**
-	 * Seconds until the next spawn by `GameRules.GameTime`, or `GameState.RawGameTime` while there
-	 * are no game rules: until {@link InitialSpawnTime}, then until the next whole multiple of
-	 * {@link SpawnInterval}. NaN from {@link InitialSpawnTime} on while the interval is 0.
+	 * Raw game time (`GameState.RawGameTime`) the next pickup comes at, in place of one that still
+	 * lies there; 0 while none has been scheduled. The first waits for {@link InitialSpawnTime} on
+	 * the match clock, so its time is settled only once that clock runs.
 	 */
+	public get NextDropTime(): number
+	/** Seconds until {@link NextDropTime}; 0 once it has passed and while nothing is scheduled. */
 	public get RemainingTime(): number
 }

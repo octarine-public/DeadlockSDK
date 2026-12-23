@@ -6,6 +6,12 @@ declare class ability_nano_dash extends Ability {
 	/** The slash's radius, with the spirit bonus the data scales it by. */
 	public get SlashRadius(): number
 	/**
+	 * How near an enemy hero in her path has to be for the dash to stop there and slash, in world
+	 * units (`m_flEnemyStopCheckRadius`): from a point `SlashForwardOffset` ahead of her middle to
+	 * the enemy's hull.
+	 */
+	public get EnemyStopRadius(): number
+	/**
 	 * How far the dash carries the slash: its cast range, then the slash's forward offset and its
 	 * radius.
 	 */

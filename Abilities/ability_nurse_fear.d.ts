@@ -24,14 +24,21 @@ declare class ability_nurse_fear extends Ability {
 	public InCone(target: Entity): boolean
 	/**
 	 * Whether `target` looks at Nurse closely enough to build terror: its view within
-	 * `BuildupLookAngle` degrees of her.
+	 * `BuildupLookAngle` degrees of her to the side and `BuildupLookAngleVertical` up or down.
 	 */
 	public IsGazing(target: PlayerPawn): boolean
 	/**
-	 * What the channel deals `target` a second: `DPS` as spirit damage through its resistance
-	 * (`Ability.GetDamage`), `FacingAwayDamagePercent` of it while it looks away and is not afraid.
+	 * What the channel deals `target` a second: `DPS` as spirit damage through its resistance,
+	 * before its barrier (`Ability.GetDealtDamage`), and `FacingAwayDamagePercent` of that while it
+	 * looks away and is not afraid.
 	 */
 	public GetDamagePerSecond(target: PlayerPawn): number
+	/**
+	 * A second of it as it lands on `target`, less the target's barrier: a tick is too small a hit
+	 * to set off a burst of the owner's items or a Spellbreaker, and Riposte lets it through.
+	 * Without a target, `DPS`.
+	 */
+	public GetDamage(target: Nullable<PlayerPawn>, options?: IDamageOptions): number
 	/** Not while the channel runs: a press then does nothing. */
 	public CanBeCasted(target?: Nullable<Entity>): boolean
 }

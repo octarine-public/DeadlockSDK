@@ -1,5 +1,8 @@
 // AUTO-GENERATED - do not edit.
-/** Naptime: Rem channels a lullaby and puts the enemies around her to sleep. */
+/**
+ * Naptime: Rem channels a lullaby and puts the enemies around her to sleep. While she channels it
+ * she takes `DamageResistPctWhileChanneling` percent less damage.
+ */
 declare class ability_familiar_ability01 extends Ability {
 	/** Native targets in cone. */
 	public readonly TargetsInCone: readonly number[]

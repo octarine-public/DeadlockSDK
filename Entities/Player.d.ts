@@ -1,5 +1,19 @@
 // AUTO-GENERATED - do not edit.
 /**
+ * An amount the server works out for a modifier of a hero and sends for the stats screen, one of
+ * {@link Player.StatViewerValues}: what a Christmas Broker item rolled for its downside.
+ */
+interface IStatViewerValue {
+	/** The data id of the modifier that gives the amount (`ModifierStore.SubclassID`). */
+	readonly ModifierID: number
+	/** The data id of the ability or item the modifier came from (`AbilityStore.SubclassID`). */
+	readonly AbilityID: number
+	/** What the amount changes. */
+	readonly Value: EModifierValue
+	/** How much, signed: -10 takes 10 off. */
+	readonly Amount: number
+}
+/**
  * The controller of one player slot, networked for every player: name, Steam id, scoreboard,
  * level and respawn. The hero body it drives is {@link Hero}, a {@link PlayerPawn}.
  */
@@ -115,6 +129,11 @@ declare class Player extends Entity {
 	 * a hero whose item and ability entities never reach this client.
 	 */
 	public readonly Imbuements: Map<number, readonly number[]>
+	/**
+	 * What the server sends of the amounts no data tells: the downside each item the Christmas
+	 * Broker gave the player rolled. `modifier_corrupted_penalty` reads its own out of it.
+	 */
+	public StatViewerValues: readonly IStatViewerValue[]
 	/** The player slots this player has muted, as the server keeps them. */
 	public readonly MutedPlayers: number[]
 	/** The data id (`AbilityStore.SubclassID`) of every shop item the player owns. */

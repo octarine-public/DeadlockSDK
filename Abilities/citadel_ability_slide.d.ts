@@ -16,7 +16,13 @@ declare class citadel_ability_slide extends Ability {
 	/** An adjustment the slide makes to the hero's speed. */
 	public readonly SpeedAdjust: number
 	/** Whether the hero was in the air when crouch was pressed. */
-	public readonly AirborneWhenDuckPressed: number
+	public readonly AirborneWhenDuckPressed: boolean
 	/** Whether the hero is sliding. */
 	public readonly IsSliding: boolean
+	/**
+	 * The share of its speed the air takes off the hero in a second after a jump out of a slide:
+	 * from the second such jump in a row on, 2 as it leaves the slide, less and less down to 0
+	 * half a second later. 0 in a slide and after the first jump.
+	 */
+	public get JumpAirDrag(): number
 }

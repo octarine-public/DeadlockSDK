@@ -115,13 +115,37 @@ declare class PlayerPawn extends Entity {
 	public get Controller(): Nullable<Entity>
 	/** The game path of the hero's small icon (`UnitStore.IconImageSmall`); empty until known. */
 	public get TexturePath(): string
-	/** The hero's collision radius in world units, from its data; 0 until the hero is known. */
+	/** Half the width of the hull the hero moves in, in world units: 20 for most heroes. */
 	public get CollisionRadius(): number
 	/**
 	 * Whether the hero stands on the ground (`FL_ONGROUND`), as of the last server tick this
 	 * client received: a jump just sent still reads as standing until the server has run it.
 	 */
 	public get IsOnGround(): boolean
+	/**
+	 * The hero this pawn is a copy of: the ghost Ghost of Christmas Present calls up beside its
+	 * owner stands as a hero of its own, without a player, a name or abilities, and casts its
+	 * owner's ability again. `undefined` for a hero's own pawn.
+	 * @example
+	 * const caster = pawn.CopyOf ?? pawn
+	 */
+	public get CopyOf(): Nullable<PlayerPawn>
+	/** Whether the hero is in the hideout, on its map or in its zone. */
+	public get IsInHideout(): boolean
+	/**
+	 * Whether the hero stands in Apollo's Riposte: it deflects the hits of abilities, items and
+	 * melee, each of which arms the counterattack on whoever dealt it, and sends bullets back. Pure
+	 * damage, damage over time, burning ground and what a proc deals, as Popgun's shot does, go
+	 * through. The buff ends with the first deflection, and the guard outlasts it by `ParryWindow`.
+	 */
+	public get IsRiposting(): boolean
+	/**
+	 * Whether a bullet that hits the hero now flies back at whoever fired it and does nothing to
+	 * the hero: in Riposte ({@link IsRiposting}), and while an owner of Return To Sender parries
+	 * or is anywhere in a heavy melee. Once Riposte has deflected an ability, an item or a melee
+	 * blow it reads false `ParryWindow` before the game stops sending bullets back.
+	 */
+	public get ReflectsBullets(): boolean
 	/**
 	 * The most {@link Stamina} the hero holds: its data's starting stamina with what its items,
 	 * modifiers and boons add.
@@ -136,13 +160,35 @@ declare class PlayerPawn extends Entity {
 	/**
 	 * The share of the world's gravity (`sv_gravity`) the hero falls with: its
 	 * {@link GravityScale} times the share each modifier on it leaves
-	 * (`MODIFIER_VALUE_GRAVITY_SCALE`, `ModifierManager.GetRegisteredScale`). 0.75 for Celeste,
-	 * whose gun keeps a `modifier_hero_gravity` of a quarter off on her, and 0.54 for Ivy with
-	 * Magic Carpet, a tenth off and four tenths off; never below 0.
+	 * (`MODIFIER_VALUE_GRAVITY_SCALE`, `ModifierManager.GetRegisteredScale`). 0.75 for Celeste and
+	 * Solomon, whose guns keep a `modifier_hero_gravity` of a quarter off on them, and 0.54 for Ivy
+	 * with Magic Carpet, a tenth off and four tenths off; never below 0.
 	 */
 	public get EffectiveGravityScale(): number
 	/** Dashes available right now: the latched value plus what has regenerated since. */
 	public get Stamina(): number
+	/**
+	 * Whether the hero can pay `cost` charges of stamina now, for a dash or an air jump: it has
+	 * them ({@link Stamina}), or its stamina costs it nothing (`MODIFIER_STATE_INFINITE_STAMINA`).
+	 * False under a debuff that keeps it from using any (`MODIFIER_STATE_DASH_DISABLED_DEBUFF`):
+	 * Apollo's Pommel Hit, Silver's Entangling Bola. A dash-jump out of a ground dash is not among
+	 * what such a debuff keeps back.
+	 */
+	public CanSpendStamina(cost?: number): boolean
+	/**
+	 * How far a ground dash and a dash-jump carry the hero now, as a share of what its data gives
+	 * them: 1 with nothing on it, less under what shortens a dash, which its slow resistance makes
+	 * weaker, and more under what lengthens one. A cut of 26 % leaves 0.74, 0.84 with 40 % of slow
+	 * resistance. The game keeps it between a half and twice, and at 1 for a hero nothing slows
+	 * (`MODIFIER_STATE_SLOW_IMMUNE`). An air dash has its own, {@link AirDashScale}.
+	 */
+	public get DashScale(): number
+	/**
+	 * How far an air dash carries the hero now, as a share of what its data gives it
+	 * (`EAirDashDistanceInMeters`): {@link DashScale} times what lengthens its moves in the air
+	 * alone, Stamina Mastery's 23 percent.
+	 */
+	public get AirDashScale(): number
 	/**
 	 * Where the hero looks. The pawn networks the eye angles of every player but the one at this
 	 * client, whose own aim rides the camera instead, so whichever of the two is filled in is the

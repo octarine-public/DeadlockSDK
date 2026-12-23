@@ -10,7 +10,11 @@ declare class ability_priest_weaponswap extends Ability {
 	public get CrossbowRange(): number
 	/** The crossbow reaches as far as its stakes carry. */
 	public get Reach(): number
-	/** Pure for a blessed stake's `BonusDamage`, which no resistance reduces. */
+	/**
+	 * Pure for a blessed stake's `BonusDamage`, which no resistance reduces; bullet damage for a
+	 * stake's `Damage` and for `BonusAmpToVampire`, what it deals more to a target in
+	 * `EModifierState.MODIFIER_STATE_VAMPIRE`: Mina, Drifter, anyone while Vampiric Burst runs.
+	 */
 	public GetDamageType(propName?: string): EDamageType
 	/**
 	 * Not while Venator holds the crossbow or winds the swap up: a press then is no new Ira

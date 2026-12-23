@@ -34,6 +34,12 @@ declare const AbilityUpgradeBits: {
 	 * It applies `AbilityStore.CorruptedUpgrades` and adds nothing to `Ability.Level`.
 	 */
 	ABILITY_UPGRADE_BIT_CORRUPTED: bigint
+	/**
+	 * Set on an item from the Christmas Broker: bit 7 (128) of `Ability.UpgradeBits`, beside
+	 * `ABILITY_UPGRADE_BIT_CORRUPTED` on one taken at his booth, alone on one a Letter to Santa or
+	 * a Secret Santa brought. It adds nothing to `Ability.Level`.
+	 */
+	ABILITY_UPGRADE_BIT_CHRISTMAS_BROKER: bigint
 	/** A mask, not one bit: `ABILITY_UPGRADE_BIT_TRAINED` with the three tiers. */
 	ABILITY_UPGRADE_BIT_FULLY_UPGRADED: bigint
 	/** A mask, not one bit: the three tiers without `ABILITY_UPGRADE_BIT_TRAINED`. */

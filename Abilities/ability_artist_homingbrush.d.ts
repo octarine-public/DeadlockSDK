@@ -25,6 +25,11 @@ declare class ability_artist_homingbrush extends SteeredAbility {
 	 */
 	public get SteeredProjectile(): Nullable<Projectile>
 	/**
+	 * Bullet for `BulletDamageMultiplier`, the percent of a shot of the gun an inked shot deals what
+	 * it hits; spirit for `Damage`, its splash.
+	 */
+	public GetDamageType(propName?: string): EDamageType
+	/**
 	 * The point itself: the line through it draws the shot on to it. False for a point no further
 	 * along that line than the shot is, which the line cannot bring it back to.
 	 */

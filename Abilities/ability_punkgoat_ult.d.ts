@@ -1,7 +1,8 @@
 // AUTO-GENERATED - do not edit.
 /**
  * Bashdown: Billy winds up a slam while the key is held and brings it down ahead of him when it
- * is let go.
+ * is let go. The slam hits twice at once: the bat's melee blow ({@link BlowProperty}) and the
+ * spirit damage of its shockwave (`Damage`).
  */
 declare class ability_punkgoat_ult extends Ability {
 	/** Whether the server is still holding Bashdown's ability input. */
@@ -21,6 +22,18 @@ declare class ability_punkgoat_ult extends Ability {
 	 * and hits within its cast range of that point.
 	 */
 	public get Reach(): number
+	/**
+	 * Which of the ability's properties holds the bat's blow: `HeavyMeleeDamage` once the third
+	 * tier makes it a heavy one, `MeleeDamage` before.
+	 */
+	public get BlowProperty(): string
+	/** The blow and the shockwave together, or the one property `options.propName` names. */
+	public GetAbilityDamage(options?: IDamageOptions): number
+	/**
+	 * What the slam takes off `target`'s health: the blow through its melee resistance and the
+	 * shockwave through its spirit resistance, or the one hit `options.propName` names.
+	 */
+	public GetDamage(target: Nullable<PlayerPawn>, options?: IDamageOptions): number
 	/** Not during the wind-up or the held channel: a press then is no new slam. */
 	public CanBeCasted(target?: Nullable<Entity>): boolean
 }

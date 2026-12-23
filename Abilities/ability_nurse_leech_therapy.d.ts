@@ -40,13 +40,21 @@ declare class ability_nurse_leech_therapy extends Ability {
 	public ThrowPitch(to: Vector3): number
 	/**
 	 * What the leeches drain from `target` a second: spirit damage through its resistance and
-	 * under the owner's outgoing multipliers, less its barrier (`Ability.GetDamage`).
+	 * under the owner's outgoing multipliers, before its barrier (`Ability.GetDealtDamage`).
 	 */
 	public GetDrainPerSecond(target: PlayerPawn): number
-	/** What the leeches drain from `target` over the whole drain (`GetDrainDuration`). */
+	/**
+	 * A second of it as it lands on `target`, less the target's barrier: a tick is too small a hit
+	 * to set off a burst of the owner's items or a Spellbreaker, and Riposte lets it through.
+	 * Without a target, `DPS`.
+	 */
+	public GetDamage(target: Nullable<PlayerPawn>, options?: IDamageOptions): number
+	/**
+	 * What the leeches take off `target`'s health over the whole drain (`GetDrainDuration`), its
+	 * barrier counted once: they bite every `TickRate` seconds, and not for a part of that at the
+	 * end.
+	 */
 	public GetDrainDamage(target: PlayerPawn): number
-	/** The leeches' damage is spirit damage. */
-	public GetDamageType(propName?: string): EDamageType
 	/** A jar that flies nowhere reaches nothing. */
 	public CanHit(target: Entity): boolean
 }

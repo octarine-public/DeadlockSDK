@@ -12,7 +12,7 @@ declare class ability_chessmaster_queen extends Ability {
 	public readonly IsActive: boolean
 	/** The queen on the board. */
 	public get DeployedQueen(): Nullable<npc_chess_piece>
-	/** How far one move carries the queen, with the spirit bonus the data scales it by. */
+	/** How far one move carries the queen: further with every boon and with spirit range. */
 	public get MoveDistance(): number
 	/**
 	 * Seconds from the queen landing to the first ring of her tiles striking

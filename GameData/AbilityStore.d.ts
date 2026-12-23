@@ -9,14 +9,39 @@ interface IAbilityProperty {
 	/**
 	 * The stat the value scales with: its scale function's `m_eSpecificStatScaleType`, or the stat
 	 * the function's class stands for (`scale_function_tech_damage` is `ETechPower`);
-	 * `EStatsInvalid` where neither gives one.
+	 * `EStatsInvalid` where neither gives one, or the data turns the function off.
 	 */
 	ScaleStat: EStatsType
 	/**
-	 * The factor on {@link ScaleStat} (`m_flStatScale`): ability damage adds the owner's stat
-	 * times this to the value. 0 for a property with no scale function.
+	 * The factor on {@link ScaleStat} (`m_flStatScale`), 1 where the data gives none: a point of
+	 * spirit or weapon power, a boon or a point of melee damage adds this much to the value, and
+	 * the bonus to any other stat multiplies the value by this share of itself. What a point adds
+	 * to a value in meters is converted to world units. 0 for a property with no scale function.
 	 */
 	Scale: number
+	/**
+	 * Every stat the value grows with, one after another in the order the game applies them
+	 * (`m_vecScalingStats`): {@link ScaleStat} at {@link Scale} and any other in full. Lethal
+	 * Venom's reach takes a boon's share first and spirit range on top. Empty for a property that
+	 * scales with none.
+	 */
+	ScaleStats: readonly EStatsType[]
+	/**
+	 * Whether the game rounds what the stats make of the value to a whole number: the squares
+	 * Setup Bishop slides (`scale_function_tech_range_rounded`).
+	 */
+	IsRounded: boolean
+	/**
+	 * What {@link BaseValue} is in a Street Brawl match (`m_strStreetBrawlValue`); the same where
+	 * the data gives the mode no value of its own. The mode leaves nine tenths of either where the
+	 * value grows with spirit range or radius (`citadel_street_brawl_ability_range_multiplier`).
+	 */
+	StreetBrawlValue: number
+	/**
+	 * What {@link Scale} is in a Street Brawl match (`m_flStreetBrawlStatScale`); the same where
+	 * the data gives the mode no scale of its own.
+	 */
+	StreetBrawlScale: number
 	/**
 	 * The modifier value the property counts as on whoever it is applied to
 	 * (`m_eProvidedPropertyType`); `MODIFIER_VALUE_INVALID` where the data names none.
@@ -27,10 +52,14 @@ interface IAbilityProperty {
 interface IUpgradedProperty {
 	/** The value with every upgrade's bonus to it added, or multiplied in as a percent. */
 	base: number
-	/** The stat the value scales with; a scale upgrade that names a stat moves it there. */
+	/** The stat the value scales with at {@link scale}. */
 	scaleStat: EStatsType
 	/** The factor on {@link scaleStat} with every upgrade's scale bonus added or multiplied in. */
 	scale: number
+	/** Every stat the value grows with, in the game's order (`IAbilityProperty.ScaleStats`). */
+	scaleStats: readonly EStatsType[]
+	/** Whether the game rounds what the stats make of the value to a whole number. */
+	isRounded: boolean
 }
 /**
  * One change an upgrade makes to a property of its ability (`m_vecPropertyUpgrades`): each tier
@@ -41,9 +70,15 @@ interface IPropertyUpgrade {
 	Property: string
 	/**
 	 * How much it changes the property by (`m_strBonus`); one the data gives in meters is
-	 * converted to world units. {@link AddsToScale} and {@link Multiplies} say how it applies.
+	 * converted to world units, and so is what it adds to the scale of a property in meters.
+	 * {@link AddsToScale} and {@link Multiplies} say how it applies.
 	 */
 	Bonus: number
+	/**
+	 * What {@link Bonus} is in a Street Brawl match (`m_strStreetBrawlBonus`); the same where the
+	 * data gives the mode no bonus of its own.
+	 */
+	StreetBrawlBonus: number
 	/**
 	 * Whether {@link Bonus} adds to the property's scale (`EAddToScale`) rather than to its
 	 * value: Scrap Grenade's third tier makes its big blast 300 + 1 x the weapon damage percent.
@@ -55,22 +90,25 @@ interface IPropertyUpgrade {
 	 * on its value and 1.3333 on its scale - her silence of 2.75 s measured 3.67 s with it.
 	 */
 	Multiplies: boolean
-	/** The stat a scale upgrade moves the property onto; `EStatsInvalid` keeps its own. */
+	/**
+	 * The stat whose scale the upgrade changes (`m_eScaleStatFilter`): it does nothing to a property
+	 * that scales with another. `EStatsInvalid` for one that changes any scale.
+	 */
 	ScaleStat: EStatsType
+	/** Whether every match deals a corruption's {@link Bonus} as authored (`m_bFixedCorruptedBonus`). */
+	IsFixed: boolean
+	/** Whether a match rounds what it rolls of a corruption's {@link Bonus} (`m_bRoundCorruptedBonus`). */
+	IsRounded: boolean
 }
 /**
- * A property the ability gives its owner for as long as it has it, and what the game counts it
- * as: the modifier value it provides and the stat that value adds to, flat or as a percent.
+ * A property an ability or item gives for as long as its owner has it, to the owner or to one
+ * ability of the owner's, and the modifier value the game counts it as.
  */
 interface IProvidedProperty {
 	/** Its name in the ability's property table (`AbilityStore.Properties`). */
 	readonly Property: string
 	/** The modifier value it provides (`m_eProvidedPropertyType`). */
 	readonly Value: EModifierValue
-	/** The stat {@link Value} adds to; `EStatsInvalid` for one no stat stands for. */
-	readonly Stat: EStatsType
-	/** Whether {@link Value} adds to {@link Stat} as a percent rather than flat. */
-	readonly Percent: boolean
 }
 /**
  * How a gun's bullet damage falls off with the distance the bullet flies (`m_flDamageFalloff*`):
@@ -117,6 +155,8 @@ interface IWeakPointBonus {
 interface ICooldownEffect {
 	/** Which cooldowns it changes, by the property's provided type and apply filter. */
 	Scope: ECooldownScope
+	/** The name of the property that gives it, a key of `AbilityStore.Properties`. */
+	Property: string
 	/**
 	 * How much, at the data's base value before any upgrade: a percentage, or the charges added
 	 * for `ECooldownScope.BonusCharges`. Never 0.
@@ -182,6 +222,18 @@ declare class AbilityStore {
 	/** Which shop tier an item is sold at, and Invalid for an ability that is not bought at all. */
 	public readonly ItemTier: EModTier
 	/**
+	 * The tier the Christmas Broker offers the item at (`m_eChristmasBrokerTier`), one of its
+	 * picks at 7, 14, 21 and 28 minutes of a match; `EModTier_Invalid` for any other item. The
+	 * shop does not sell one that has it.
+	 */
+	public readonly BrokerTier: EModTier
+	/**
+	 * Whether the data keeps the item from being bought (`m_bNotPurchasable`): one another item
+	 * turns into or leaves with a hero. The Christmas Broker's own are not marked;
+	 * {@link BrokerTier} tells them.
+	 */
+	public readonly NotPurchasable: boolean
+	/**
 	 * The names of the items this one is built from (`m_vecComponentItems`): buying it uses up the
 	 * one the hero has, and that one's price comes off. Empty for an item built from none.
 	 */
@@ -197,8 +249,12 @@ declare class AbilityStore {
 	public readonly InDevelopment: boolean
 	/** Behavior bit vector, with bit positions defined by `EAbilityBehavior`. */
 	public readonly AbilityBehavior: bigint
-	/** Modifier-state bit vector that interrupts this ability. Empty when undeclared. */
-	public readonly InterruptingStates: bigint
+	/**
+	 * The states that interrupt the ability and keep it from being cast while its caster is in one
+	 * (`m_bitsInterruptingStates`), a root among a dash's; empty where the data declares none.
+	 * `Ability.CanBeCasted` asks for them.
+	 */
+	public readonly InterruptingStates: readonly EModifierState[]
 	/**
 	 * The kinds of unit the ability targets, the flags of `m_nAbilityTargetTypes` combined;
 	 * `CITADEL_UNIT_TARGET_NONE` where the data declares none.
@@ -265,6 +321,14 @@ declare class AbilityStore {
 	 * weapon data); 0 where it declares none.
 	 */
 	public readonly BulletSpeed: number
+	/**
+	 * How the ability's bullet slows down with the distance it has flown
+	 * (`m_flBulletSpeedScaleOverDistance`): pairs of world units flown and the share of
+	 * {@link BulletSpeed} it has there, a straight line between them and the last share past the
+	 * last. Empty for a bullet that keeps its speed, as all but Harrow's do.
+	 * `citadel_ability_primary_weapon.FlightTime` counts it.
+	 */
+	public readonly BulletSpeedScale: readonly number[]
 	/** Launch-angle bias declared by the weapon data, in degrees. */
 	public readonly BulletVerticalAimBias: number
 	/** Speed from the separate projectile definition; zero when it is not declared. */
@@ -302,6 +366,12 @@ declare class AbilityStore {
 	 */
 	public readonly BulletDamage: number
 	/**
+	 * What a shot of a charging gun held to its full charge deals before its owner's boons, spirit
+	 * and bonuses (`m_flChargedBulletDamage`), where one let go earlier deals {@link BulletDamage}:
+	 * 49.92 for Deadman Danny's gun, 0 for a gun that does not charge.
+	 */
+	public readonly ChargedBulletDamage: number
+	/**
 	 * How many bullets one shot of the primary weapon fires (`m_iBullets`), the pellets of a gun
 	 * firing several - 2 from Rat King's two barrels; 0 for an ability with no gun.
 	 */
@@ -311,6 +381,11 @@ declare class AbilityStore {
 	 * (`m_bHitOnceAcrossAllBullets`), as the data has Drifter's three.
 	 */
 	public readonly HitsOncePerShot: boolean
+	/**
+	 * Whether Express Shot leaves this gun's shots as they are (`m_bExpressShotDisabled`), as the
+	 * data has Venator's crossbow.
+	 */
+	public readonly IsExpressShotDisabled: boolean
 	/** How the primary weapon's bullet damage falls off with distance; none for no gun. */
 	public readonly DamageFalloff: IDamageFalloff
 	/** What a weak-point hit of the primary weapon deals over a body hit; 1 for no gun. */
@@ -337,12 +412,10 @@ declare class AbilityStore {
 	 */
 	public readonly Properties: Map<string, IAbilityProperty>
 	/**
-	 * Every property the ability gives its owner for as long as it has it, as the game counts
-	 * them: the ones its intrinsic modifiers register, and an item's own properties - not one of
-	 * the template properties every item carries (`TechPower`, `WeaponPower`) unless registered,
-	 * not one only a debuff, an aura or a proc puts on its wearer (`ConditionalValues`). Each is
-	 * worth what `Ability.GetUpgradedProperty` makes of it, with the upgrades the ability holds:
-	 * an enhanced Express Shot's `BonusBulletSpeedPercent` is 60 + 45.
+	 * Every property the ability gives its owner for as long as it has it, each worth what
+	 * `Ability.GetUpgradedProperty` makes of it. What it gives only for a while is in
+	 * {@link ConditionalValues}, what it gives a single ability in {@link ImbuedProperties}, and
+	 * one the data neither registers nor marks as given in none of them.
 	 */
 	public readonly ProvidedProperties: IProvidedProperty[]
 	/**
@@ -368,10 +441,9 @@ declare class AbilityStore {
 	public readonly Upgrades: IPropertyUpgrade[][]
 	/**
 	 * What corrupting an item layers on top of it (`m_CorruptedItemInfo`), as authored - what the
-	 * sandbox deals. A match rolls every bonus not authored fixed up to
-	 * `citadel_corrupted_item_bonus_variance_better` / `_worse` percent (15) either way, and
-	 * nothing networks the roll, so there the item's real value can stray from these that far:
-	 * with the roll forced, Express Shot's 22 weapon damage dealt as 24.1.
+	 * sandbox deals. A match rolls every bonus that is not authored fixed, up to
+	 * `citadel_corrupted_item_bonus_variance_better` / `_worse` percent (15) either way and the
+	 * same for everyone in it: {@link GetUpgradedProperty} counts what it rolled.
 	 */
 	public readonly CorruptedUpgrades: IPropertyUpgrade[]
 	/**
@@ -395,8 +467,20 @@ declare class AbilityStore {
 		prop: string
 		stat: EStatsType
 	}[]
+	/**
+	 * The properties the item gives only to the ability it is imbued on
+	 * (`EApplyFilter_OnlyIfImbued`): the range and radius of Mystic Expansion, the spirit power of
+	 * Surge of Power. `ModifierManager.GetImbued` adds up what the owner's items give one ability.
+	 */
+	public readonly ImbuedProperties: IProvidedProperty[]
 	/** The cooldowns an item changes and by how much, as its properties provide. */
 	public readonly CooldownEffects: ICooldownEffect[]
+	/**
+	 * Whether the game counts the ability among those with charges: its `AbilityCharges` is above
+	 * 0 with every upgrade bought, so one that gets its charges from an upgrade counts before it.
+	 * {@link ChargedOnlyStats} raise it then; `Ability.IsCharged` tells whether it has any now.
+	 */
+	public readonly HasCharges: boolean
 	/** The panorama path of the large shop icon (`m_strShopIconLarge`); empty for none. */
 	public readonly ShopIconLarge: string
 	/** The ability's `m_flParryWindow`; 0 where its data declares none. */
@@ -462,8 +546,9 @@ declare class AbilityStore {
 	 */
 	public MeleeDashTime(from: number, distance: number): number
 	/**
-	 * The base value of the property `specialName`, before any upgrade; 0 where the data has no
-	 * such property. `Ability.GetSpecialValue` counts the upgrades the ability holds.
+	 * The base value of the property `specialName`, before any upgrade, as the match's mode has
+	 * it: in Street Brawl the value the data gives that mode. 0 where the data has no such
+	 * property. `Ability.GetSpecialValue` counts the upgrades the ability holds.
 	 */
 	public GetSpecialValue(specialName: string): number
 	/**
@@ -474,17 +559,18 @@ declare class AbilityStore {
 	/**
 	 * `name`'s value, scaling stat and scale with the upgrades `upgradeBits` holds, packed as
 	 * `Ability.UpgradeBits`: bit `i` applies tier `i` of {@link Upgrades}, and the corrupted bit
-	 * {@link CorruptedUpgrades} after them. `undefined` where the data has no such property.
+	 * {@link CorruptedUpgrades} after them as the match rolled them, each as its mode has it:
+	 * Street Brawl gives some their own numbers. `undefined` where the data has no such property.
 	 * @example
 	 * const enhanced = store.GetUpgradedProperty("BonusBulletSpeedPercent", 1)?.base
 	 */
 	public GetUpgradedProperty(name: string, upgradeBits: number): Nullable<IUpgradedProperty>
 	/**
-	 * A number field at the top level of the ability's data, such as `m_flSlashRadius`; 0 where it
-	 * has none. One the data writes as a string is read by {@link GetClassString} instead, and
-	 * {@link GetSpecialValue} reads the property table.
+	 * A number field at the top level of the ability's data, such as `m_flSlashRadius`;
+	 * `otherwise` where it has none, 0 by default. One the data writes as a string is read by
+	 * {@link GetClassString} instead, and {@link GetSpecialValue} reads the property table.
 	 */
-	public GetClassValue(field: string): number
+	public GetClassValue(field: string, otherwise?: number): number
 	/**
 	 * A string field at the top level of the ability's data, such as the sound event
 	 * `m_strLightKickBeginSound`; empty where it has none.

@@ -10,6 +10,8 @@ declare class ability_frank_painaura extends Ability {
 	public get AOERadius(): number
 	/** The aura reaches as far as its radius around Victor. */
 	public get Reach(): number
+	/** Pure for `SelfDamagePercentage`, the share of the burn Victor takes himself. */
+	public GetDamageType(propName?: string): EDamageType
 	/** Not within `ToggleOffDelay` of switching the aura on: the game takes no press then. */
 	public CanBeCasted(target?: Nullable<Entity>): boolean
 	/** An aura without a radius reaches nothing. */

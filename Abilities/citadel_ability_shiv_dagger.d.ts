@@ -46,8 +46,8 @@ declare class citadel_ability_shiv_dagger extends Ability {
 	public GetBleedDamage(target: PlayerPawn): number
 	/**
 	 * What the knife's hit deals `target` before it answers: its `ImpactDamage` and, while Shiv
-	 * is frenzied (`MODIFIER_STATE_SHIV_FRENZIED`), `FullRageCurrentHealthDamagePct` (3.5 +
-	 * 0.01 x spirit) percent of the health the target has before the hit - 26.291 of 735 at 7.7
+	 * is frenzied (`MODIFIER_STATE_SHIV_FRENZIED`), `FullRageCurrentHealthDamagePct` (4 +
+	 * 0.015 x spirit) percent of the health the target has before the hit - 30.249 of 735 at 7.7
 	 * spirit.
 	 */
 	public GetImpactDamage(target: PlayerPawn): number
@@ -56,7 +56,8 @@ declare class citadel_ability_shiv_dagger extends Ability {
 	 * it starts over, less the target's barrier: the hit (`GetImpactDamage`) and every tick
 	 * (`GetBleedTicks`) for the knives already in the bleed (`GetBleedStacks`) and this one, as
 	 * spirit damage under Shiv's outgoing multipliers and through the target's spirit resistance.
-	 * Without a target, one knife's bleed.
+	 * Riposte deflects the knife with its bleed (`PlayerPawn.IsRiposting`). Without a target, one
+	 * knife's bleed.
 	 */
 	public GetDamage(target: Nullable<PlayerPawn>): number
 }

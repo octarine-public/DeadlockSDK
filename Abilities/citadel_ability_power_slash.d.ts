@@ -1,7 +1,8 @@
 // AUTO-GENERATED - do not edit.
 /**
  * Power Slash: Yamato charges a long slash ahead of her; a press of the key while it charges
- * releases it early, at the power charged so far.
+ * releases it early, at the power charged so far. Charging gives her `BulletResist` percent of
+ * bullet resistance.
  */
 declare class citadel_ability_power_slash extends Ability {
 	/** The slash starts on the command's camera ray. */

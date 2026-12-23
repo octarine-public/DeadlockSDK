@@ -1,7 +1,8 @@
 // AUTO-GENERATED - do not edit.
 /**
  * Heavy Barrage: McGinnis fires a volley of rockets at an area; the rockets cannot land closer
- * to her than a minimum distance.
+ * to her than a minimum distance. While the volley fires she is slowed, and her ground dashes are
+ * `GroundDashReductionPercent` percent shorter.
  */
 declare class citadel_ability_rocket_barrage extends Ability {
 	/** Whether the volley fires. */

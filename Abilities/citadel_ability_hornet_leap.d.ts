@@ -1,5 +1,8 @@
 // AUTO-GENERATED - do not edit.
-/** Flight: Vindicta lifts off and hovers, and while she flies her bullets deal spirit damage too. */
+/**
+ * Flight: Vindicta lifts off and hovers. While she flies her bullets deal spirit damage too, and
+ * her items have `FlyingItemCastRange` percent more range.
+ */
 declare class citadel_ability_hornet_leap extends Ability {
 	/** Whether Vindicta flies now, her bullets carrying Flight's spirit damage. */
 	public get IsFlying(): boolean

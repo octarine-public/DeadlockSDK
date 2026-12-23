@@ -17,4 +17,10 @@ declare class ability_werewolf_kickflip extends Ability {
 	public get IsActive(): boolean
 	/** Not in wolf form: the human kit then sits out of its slot. */
 	public CanBeCasted(target?: Nullable<Entity>): boolean
+	/**
+	 * What the kick's mark adds to the next shot of Silver's that lands on `target`, as it lands
+	 * through its spirit resistance: `BonusDamage`, no more on the head and no less from afar. The
+	 * shot takes the mark off. 0 on a target without it.
+	 */
+	public GetBulletProcDamage(target: PlayerPawn): number
 }

@@ -25,4 +25,10 @@ declare class ability_deadpack_ultimate extends Ability {
 	public get IsFlying(): boolean
 	/** The grabbed enemy. */
 	public get Target(): Nullable<Entity>
+	/**
+	 * What the crash takes off `target`'s health, `BonusDamagePercent` percent more of it where the
+	 * target has `LowHealthEnemyThresholdPct` percent of its health left or less. What the flight
+	 * down adds by its height (`DamagePerMeter`) is not in it.
+	 */
+	public GetDamage(target: Nullable<PlayerPawn>, options?: IDamageOptions): number
 }

@@ -17,7 +17,10 @@ declare class npc_base extends Entity {
 	public get Name(): string
 	/** The entity the NPC is looking at; `undefined` while there is none on this client. */
 	public get Target(): Nullable<Entity>
-	/** `UnitStore.MaxHealth` where the unit data gives one, otherwise `BaseMaxHP`. */
+	/**
+	 * Maximum health as the server networks it (`BaseMaxHP`), with what the match has added to it.
+	 * Until it arrives `UnitStore.MaxHealth` stands in; 0 where neither gives one.
+	 */
 	public get MaxHP(): number
 	/** Alive by its life state and not in `NPC_STATE_DEAD`. */
 	public get IsAlive(): boolean

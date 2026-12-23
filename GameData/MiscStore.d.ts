@@ -32,6 +32,12 @@ declare class MiscStore {
 	 */
 	public readonly LifeTime: number
 	/**
+	 * Seconds an untaken pickup lies there before it is gone: the base of its
+	 * `m_flPickupExpirationDuration`, to which a few pickups add by the match's minutes. 0 where
+	 * the entry declares none.
+	 */
+	public readonly ExpirationDuration: number
+	/**
 	 * The entry's `m_flInvulDuration`; 0 where it declares none. For an XP orb the server rolls
 	 * the invulnerability instead and networks its end as `ItemXP.AttackableTime`.
 	 */
@@ -48,15 +54,18 @@ declare class MiscStore {
 	public readonly Modifer: Map<string, RecursiveMapValue>
 	/** The entry's model path (`m_hModel`); `models/dev/error.vmdl` where it names none. */
 	public readonly ModelName: string
-	/** The entry's `m_flHealthBarOffset`; 0 where it declares none. */
-	public readonly HealthBarOffset: number
 	/**
-	 * The game time a pickup spawner first spawns at, in seconds (`m_flInitialSpawnTime`); 0
-	 * where the data declares none.
+	 * Seconds into the match a pickup spawner first spawns at (`m_flInitialSpawnTime`): below 0
+	 * where it spawns nothing on its own, 0 where the data declares none.
 	 */
 	public readonly InitialSpawnTime: number
-	/** Seconds between a pickup spawner's spawns (`m_flSpawnInterval`); 0 where it has none. */
+	/** Seconds between a pickup spawner's spawns (`m_flRespawnTime`); 0 where it has none. */
 	public readonly SpawnInterval: number
+	/**
+	 * Whether melee, bullets, abilities or a slide damage the breakable prop; false for one that
+	 * nothing breaks, and for an entry that is no prop.
+	 */
+	public readonly IsDamageable: boolean
 	/** The entry whose {@link SubclassID} is `subClassID`, or {@link empty} for none. */
 	public static GetStoreBySubclassID(subClassID: number): MiscStore
 }

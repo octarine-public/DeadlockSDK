@@ -15,12 +15,14 @@ declare class ability_baba_bubbling_brew extends SteeredAbility {
 	/** Whether the thread is out, from its weaving to its burst. */
 	public get IsSteering(): boolean
 	/**
-	 * Whether Baba holds spirit she stole (`modifier_baba_bubbling_brew_buff`), her bullets
-	 * carrying Threadsap's spirit damage.
+	 * Whether Baba holds spirit she stole (`modifier_baba_bubbling_brew_buff`), by Spirit Snatch
+	 * as well once Threadsap is learned, or weapon damage with Nutcracker imbued on Threadsap
+	 * (`modifier_baba_bubbling_brew_weapon_damage_buff`), her bullets carrying Threadsap's spirit
+	 * damage.
 	 */
 	public get HoldsStolenSpirit(): boolean
 	/**
-	 * Threadsap's spirit damage on one of Baba's bullets while she holds stolen spirit
+	 * Threadsap's spirit damage on one of Baba's bullets while she holds something stolen
 	 * ({@link HoldsStolenSpirit}), as it lands on `target`: `MagicDamagePerBullet` with the spirit
 	 * power it scales by, the stolen spirit in it, falling off over the bullet's `travel` as the
 	 * bullet does (`citadel_ability_primary_weapon.GetFalloff`) and no more on the head, through

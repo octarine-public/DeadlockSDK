@@ -12,5 +12,6 @@ declare const enum ECitadelMatchMode {
 	ServerTest = 5,
 	Tutorial = 6,
 	HeroLabs = 7,
-	NewPlayerPlacement = 8
+	NewPlayerPlacement = 8,
+	DevMM1 = 9
 }

@@ -15,7 +15,8 @@ declare class NeutralTrooperCamp extends Entity {
 	public get IsAlive(): boolean
 	/**
 	 * Seconds until the camp spawns next, by the match clock (`GameRules.GameTime`); 0 while its
-	 * creeps stand and while no match runs.
+	 * creeps stand and while no match runs. The server tells every player the time of every camp,
+	 * so one the enemy cleared out of sight counts down as well.
 	 */
 	public get RemainingSpawn(): number
 	/**
@@ -31,7 +32,8 @@ declare class NeutralTrooperCamp extends Entity {
 	/**
 	 * The tier a camp name stands for: `neutral_camp_weak` gives `NEUTRAL_NPC_WEAK`, `_medium`
 	 * `NEUTRAL_NPC_NORMAL`, `_strong` `NEUTRAL_NPC_STRONG`, `_midboss` `NEUTRAL_SUPER` and
-	 * `_vaults` `NEUTRAL_VAULT`; any other name `NEUTRAL_INVALID`. It sets nothing.
+	 * `_vaults` `NEUTRAL_VAULT`; any other name `NEUTRAL_INVALID`. The practice maps end the same
+	 * names in `_herotest`, which changes no tier. It sets nothing.
 	 */
 	public SetInternalType(name: string): ENeutralNPCType.NEUTRAL_INVALID | ENeutralNPCType.NEUTRAL_NPC_WEAK | ENeutralNPCType.NEUTRAL_NPC_NORMAL | ENeutralNPCType.NEUTRAL_NPC_STRONG | ENeutralNPCType.NEUTRAL_SUPER | ENeutralNPCType.NEUTRAL_VAULT
 }

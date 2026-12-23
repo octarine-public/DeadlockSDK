@@ -14,9 +14,10 @@ declare class citadel_ability_shiv_killing_blow extends Ability {
 	/** The pace the leap is built around, in world units a second. */
 	public get LeapSpeed(): number
 	/**
-	 * The health at or under which the blow executes `target` outright:
+	 * The health under which the blow executes `target` outright, through any barrier:
 	 * `EnemyHealthPercent` of its maximum health, where the game marks it with
-	 * `modifier_killing_blow_glow`; `EnemyHealthPercentBuffer` does not widen it.
+	 * `modifier_killing_blow_glow`; `EnemyHealthPercentBuffer` does not widen it. 0 while the target
+	 * wears what cuts an execute (`ModifierManager.GetExecuteLeftScale`).
 	 */
 	public GetExecuteHealth(target: PlayerPawn): number
 }

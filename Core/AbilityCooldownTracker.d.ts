@@ -8,12 +8,17 @@ interface ICooldownEstimate {
 	readonly Start: number
 	/**
 	 * When the cooldown ends, on the {@link GameState.RawGameTime} clock. Without charges, a change
-	 * in the hero's cooldown reductions rescales the part still to run and moves {@link Start}.
+	 * in the ability's upgrades or the hero's cooldown reductions rescales the part still to run
+	 * and moves {@link Start}. What cuts running cooldowns, such as the cheer of To All A Good
+	 * Night, moves both; a lockout with less left than the cut stays as it is.
 	 */
 	readonly End: number
-	/** Charges left; 0 for an ability without charges. */
+	/**
+	 * Charges left; 0 for an ability without charges, and for one whose charges time does not
+	 * bring back, such as Jar of Dead, as nothing tells how many it holds.
+	 */
 	readonly Charges: number
-	/** When the charge recharging now comes back, or 0 while every charge is in. */
+	/** When the charge recharging now comes back, or 0 while none is recharging. */
 	readonly RechargeEnd: number
 }
 /** A wind-up and a channel the tracker estimated, in game time; 0 where it saw none. */
@@ -33,10 +38,10 @@ interface ICastEstimate {
 /**
  * Estimates the cooldowns, wind-ups and channels of other heroes' abilities, which reach this
  * client as stand-ins without them, and writes them into the stand-in's own members. A cast shows
- * through its modifier, sound, bullets, damage, particle, selection or animation clip, each a
- * fixed time from its start; the cooldown then runs for the ability's data and upgrades and the
- * hero's cooldown items and buffs. The ultimate's cooldown is not estimated, as the controller
- * networks it, and a cast this client does not see is missed.
+ * through its modifier, sound, bullets, damage, particle, selection or animation clip; its cooldown
+ * runs for the ability's data and upgrades and the hero's cooldown items and buffs. The ultimate's
+ * cooldown is not estimated, as the controller networks it, and a cast this client does not see is
+ * missed. A cast of a hero's copy (`PlayerPawn.CopyOf`) costs the hero nothing.
  */
 interface CAbilityCooldownTracker {
 	/**

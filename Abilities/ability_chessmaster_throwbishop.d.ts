@@ -14,12 +14,9 @@ declare class ability_chessmaster_throwbishop extends Ability {
 	public readonly IsActive: boolean
 	/** How many bishops stand on the board. */
 	public get DeployedPieceCount(): number
-	/** How far one move carries a bishop, with the spirit bonus the data scales it by. */
+	/** How far one move carries a bishop: further with every boon and with spirit range. */
 	public get MoveDistance(): number
-	/**
-	 * How far from its path a moving bishop hits what it passes, with the spirit bonus the data
-	 * scales it by.
-	 */
+	/** How far from its path a moving bishop hits what it passes, in world units. */
 	public get ImpactRadius(): number
 	/**
 	 * Not with every bishop (`MaxPieces`) already out, nor once the recast window has closed and

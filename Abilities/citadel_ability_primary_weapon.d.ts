@@ -8,6 +8,12 @@ declare class citadel_ability_primary_weapon extends Ability {
 	public readonly LastReloadStartTime: number
 	/** Share of the magazine still loaded, 0 to 1. */
 	public readonly AmmoFrac: number
+	/**
+	 * Rounds loaded on top of the magazine, which the gun fires first: Stocking Stuffer's, each
+	 * dealing its percent more weapon damage. The server tells them to the gun's owner and to who
+	 * watches it; 0 for any other gun.
+	 */
+	public readonly BonusClip: number
 	/** The gun's shots start on the command's camera ray, at {@link ShotStart}. */
 	public get LaunchesFromCamera(): boolean
 	/**
@@ -29,11 +35,21 @@ declare class citadel_ability_primary_weapon extends Ability {
 	 */
 	public get BulletSpeed(): number
 	/**
+	 * Seconds a bullet of the gun takes to fly `travel` world units, leaving at `speed`: `travel`
+	 * over `speed` for one that keeps its pace, and longer for one its data slows on the way
+	 * (`AbilityStore.BulletSpeedScale`), as it does Harrow's past 30 m. `travel` over it is the
+	 * flight's average speed.
+	 * @param speed {@link BulletSpeed} by default
+	 * @example
+	 * const average = travel / weapon.FlightTime(travel)
+	 */
+	public FlightTime(travel: number, speed?: number): number
+	/**
 	 * Seconds after its command's client tick at which the server judges a bullet that meets
-	 * something `travel` world units from where it leaves ({@link ShotStart}), flying at `speed`:
-	 * whole ticks, as it traces each tick of the flight in a world rewound to that client tick
-	 * plus the ticks already flown. A hit within the first tick's flight is judged at the client
-	 * tick itself.
+	 * something `travel` world units from where it leaves ({@link ShotStart}), leaving at `speed`:
+	 * the whole ticks of its {@link FlightTime}, as it traces each tick of the flight in a world
+	 * rewound to that client tick plus the ticks already flown. A hit within the first tick's
+	 * flight is judged at the client tick itself.
 	 * @param speed {@link BulletSpeed} by default, the fastest the gun's bullets fly: a gun the
 	 * data gives `m_flBulletSpeedRandomFactor` launches each one at a speed drawn between that
 	 * share less and its own
@@ -81,12 +97,12 @@ declare class citadel_ability_primary_weapon extends Ability {
 	 */
 	public get HitsPerShot(): number
 	/**
-	 * What one bullet, or one pellet of a gun that fires several, deals a target `distance` world
-	 * units away before falloff, weak point and the target's answer: the gun's damage with its
-	 * owner's flat bonuses (`ModifierManager.GetBonusFlat`), times one plus the sum of the owner's
-	 * weapon damage percents, its items' range bonus at that distance, what its abilities and
-	 * items add against `target`'s state (`ModifierManager.GetTargetBonus`) and `bonus`, a
-	 * percent one shot adds on its own.
+	 * What one bullet, a pellet of a gun firing several, deals a target `distance` world units away
+	 * before falloff, weak point and the target's answer: the gun's damage with its owner's flat
+	 * bonuses, times one plus its weapon damage percents, those by range and by `target`'s state
+	 * (`ModifierManager.GetTargetBonus`) among them, and then the flat damage no percent raises,
+	 * Bullet Dance's 7.
+	 * @param bonus percent of weapon damage this one shot adds on its own
 	 * @example
 	 * const bullet = weapon.GetBulletDamageAt(hero.Distance(enemy), enemy)
 	 */
@@ -100,19 +116,19 @@ declare class citadel_ability_primary_weapon extends Ability {
 	public GetFalloff(travel: number): number
 	/**
 	 * How many times a body hit's damage a hit on the weak point, the head, deals `target` after
-	 * flying `travel` world units: the gun's weak-point bonus at that range
-	 * (`AbilityStore.WeakPointBonus`, 1.65 for most guns), its excess over 1 scaled by the
-	 * owner's and the target's starting weak-point stats (`ECritDamageBonusScale`,
-	 * `ECritDamageReceivedScale`).
+	 * flying `travel` world units: the gun's bonus at that range (`AbilityStore.WeakPointBonus`,
+	 * 1.65 for most guns), its excess over 1 scaled by the owner's and the target's weak-point
+	 * stats, what each starts with and what the modifiers on it change, as Silver's transformation
+	 * takes a fifth off.
 	 */
 	public WeakPointMultiplier(target: PlayerPawn, travel: number): number
 	/**
 	 * What one shot carries into `target` before the target answers - the `PreDamage` of the
 	 * `UnitDamage` the game reports for it: {@link GetBulletDamageAt} the distance between the two
-	 * heroes against `target` as it stands before the hit, times the falloff over its `travel`
-	 * ({@link GetFalloff}), the weak-point multiplier when `weakPoint`
-	 * ({@link WeakPointMultiplier}), the owner's outgoing damage multiplier and the incoming damage
-	 * increases the target wears (`Ability.GetPreDamage`), for each of its `hits` bullets.
+	 * heroes against `target` as it stands before the hit, more for a round Stocking Stuffer loaded
+	 * ({@link BonusClip}), times the falloff over its `travel` ({@link GetFalloff}), the weak-point
+	 * multiplier when `weakPoint` ({@link WeakPointMultiplier}) and what changes the owner's damage
+	 * and the target's (`Ability.GetPreDamage`), for each of its `hits` bullets.
 	 * @param travel how far the bullet flies before it hits, in world units. The game counts it
 	 * from where the shot leaves - on the camera's line, a little ahead of the shooter - to the
 	 * point hit; without it, the distance from the owner to the target's hull, which came within
@@ -124,8 +140,10 @@ declare class citadel_ability_primary_weapon extends Ability {
 	/**
 	 * What one shot takes off `target`'s health: {@link GetBulletPreDamage} through the target's
 	 * bullet resistance, plus what the owner's abilities and items add to the shot
-	 * (`Ability.GetBulletProcDamage`: Flight's spirit damage, Express Shot's proc), less the
-	 * target's barrier.
+	 * (`Ability.GetBulletProcDamage`), less the target's barrier. 0 on a target it flies through or
+	 * bounces off (`Entity.IsIgnoringBullets`, `PlayerPawn.ReflectsBullets`). What comes by chance,
+	 * builds up over several bullets or strikes once a burst, as Power Surge's shock, is not in it,
+	 * nor Siphon Bullets', Mercurial Magnum's, Slam Fire's and New Year's Countdown's.
 	 * @param travel how far the bullet flies, as {@link GetBulletPreDamage} takes it
 	 * @param hits how many of the shot's bullets land, as {@link GetBulletPreDamage} takes it
 	 * @example

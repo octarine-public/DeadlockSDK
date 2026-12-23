@@ -1,7 +1,7 @@
 // AUTO-GENERATED - do not edit.
 /**
- * Foul Vapors: Nurse Harrow breaks a vial over herself or an ally within `AbilityCastRange`. For
- * `AbilityDuration` the unit's actions run `RushTimeScaleBonusPercent` percent faster and
+ * Wretched Vapors: Nurse Harrow breaks a vial over herself or an ally within `AbilityCastRange`.
+ * For `AbilityDuration` the unit's actions run `RushTimeScaleBonusPercent` percent faster and
  * `DeferredDamagePercent` of the damage it takes is held back as ghosts instead of landing; then
  * it crashes for `CrashDuration` at `CrashTimeScalePenaltyPercent` percent slower actions while
  * the ghosts deal their held damage and `DeferredDamageBonusPercent` more; healing does not
@@ -29,6 +29,8 @@ declare class ability_nurse_adrenaline_rush extends Ability {
 	 * regeneration nor a heal spares it.
 	 */
 	public GetGhostDamage(damage: number): number
+	/** Pure damage, what the ghosts deal. */
+	public GetDamageType(): EDamageType
 	/** Whether `unit` runs a rush now. */
 	public IsRushing(unit: Entity): boolean
 	/** Whether `unit` is crashing from a rush now. */

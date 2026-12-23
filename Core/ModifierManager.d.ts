@@ -1,7 +1,8 @@
 // AUTO-GENERATED - do not edit.
 /**
  * One entry of the server's `ActiveModifiers` string table: the raw fields a {@link Modifier} is
- * built from and updated with. A getter is `undefined` where {@link GetProperty} is.
+ * built from and updated with, {@link LastAppliedTime} and {@link Duration} among them, which the
+ * server keeps in a table of their own. A getter is `undefined` where {@link GetProperty} is.
  */
 interface IModifier {
 	/**
@@ -43,8 +44,8 @@ interface IModifier {
 	 */
 	get LastAppliedTime(): number
 	/**
-	 * How long the modifier lasts, in seconds from the later of {@link CreationTime} and
-	 * {@link LastAppliedTime}; -1 when the entry leaves it out.
+	 * How long the modifier lasts, in seconds from {@link LastAppliedTime}; -1 for one that stays
+	 * until it is taken off.
 	 */
 	get Duration(): number
 	/** The handle of the ability that applied the modifier. */

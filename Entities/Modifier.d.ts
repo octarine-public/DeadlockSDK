@@ -1,16 +1,16 @@
 // AUTO-GENERATED - do not edit.
 /**
- * A modifier a unit wears. One whose wrapper class declares no handlers of its own puts on its
- * wearer, for as long as it lasts, the values its own data gives (`ValueOf`: a rune's, a
- * statue's) and the conditionally applied properties of its ability that its data registers
- * (`ModifierStore.AutoRegistered`: a debuff's resistance cut, an aura's spirit power) at the
- * ability's upgraded value. A barrier's health comes from the barrier tracker alone, which
- * networks it as the barrier drains.
+ * A modifier a unit wears. For as long as it lasts it puts on its wearer the values its own data
+ * gives (`ValueOf`: a rune's, a statue's) and the conditionally applied properties of its ability
+ * that its data registers (`ModifierStore.AutoRegistered`: a debuff's resistance cut, an aura's
+ * spirit power) at the ability's upgraded value. A wrapper class adds what the modifier gives by
+ * its own rule, which stands in for the data's amount of the same value. A barrier's health comes
+ * from the barrier tracker alone, which networks it as the barrier drains.
  */
 declare class Modifier {
 	/**
-	 * The modifier's entry in the server's `ActiveModifiers` table, replaced on every update;
-	 * its raw fields include those this class does not copy out.
+	 * The modifier's entry in the server's `ActiveModifiers` table, replaced when the server
+	 * sends it again; its raw fields include those this class does not copy out.
 	 */
 	public kv: IModifier
 	/**
@@ -32,15 +32,16 @@ declare class Modifier {
 	 */
 	public CreationTime: number
 	/**
-	 * When the modifier was last applied or refreshed; its duration runs from the later of this
-	 * and {@link CreationTime}.
+	 * When the modifier was last applied or refreshed, on the `GameState.RawGameTime` clock; its
+	 * {@link Duration} runs from here. It lies before {@link CreationTime} on one the server has
+	 * end early.
 	 */
 	public LastAppliedTime: number
 	/** How many stacks the modifier has; 0 when the server sends none. */
 	public StackCount: number
 	/**
-	 * How long the modifier lasts, in seconds from the later of {@link CreationTime} and
-	 * {@link LastAppliedTime}; -1 when the server sends none.
+	 * How long the modifier lasts, in seconds from {@link LastAppliedTime}; -1 for one that stays
+	 * until it is taken off.
 	 */
 	public Duration: number
 	/** The entity wearing the modifier; `undefined` when that entity is not on this client. */
@@ -105,7 +106,7 @@ declare class Modifier {
 	public Float16: number
 	/**
 	 * When the modifier ends, on the `GameState.RawGameTime` clock: {@link Duration} seconds after
-	 * the later of {@link CreationTime} and {@link LastAppliedTime}.
+	 * {@link LastAppliedTime}.
 	 */
 	public get DieTime(): number
 	/** Seconds since {@link CreationTime}, never below 0. */
@@ -145,9 +146,24 @@ declare class Modifier {
 	public ValueOf(value: EModifierValue): number
 	/**
 	 * How many percent more each hit of `type` that `attacker` lands on this modifier's parent
-	 * deals while the modifier lasts, paid as a damage row of its own beside the hit and counted
-	 * on what the hit dealt after resistance - Pulse Grenade's on Paradox's own hits. 0 for a
-	 * modifier that adds none; `ModifierManager.GetAmplification` adds up the parent's.
+	 * deals while the modifier lasts - Pulse Grenade's on Paradox's own hits. 0 for a modifier that
+	 * adds none, and for an increase that counts for every attacker, which the modifier registers
+	 * as a value instead; `ModifierManager.GetDamageTakenScale` puts the parent's together.
 	 */
 	public GetAmplification(_attacker: Entity, _type: EDamageType): number
+	/**
+	 * How many percent more, or below 0 less, each hit of `type` that this modifier's parent lands
+	 * on `target` deals while the modifier lasts: the cut Still Life puts on its subject's hits on
+	 * Violet. 0 for a modifier that changes none, and for a change that counts against every
+	 * target, which the modifier registers as a value instead.
+	 * `ModifierManager.GetDamageDealtScale` puts the parent's together.
+	 */
+	public GetDamageBonus(_target: Entity, _type: EDamageType): number
+	/**
+	 * The share this modifier leaves of a hit of `source` on its parent, past the parent's
+	 * resistance and barrier: Itani Lo Sahn's curse takes 70 % off every hit but its own ability's.
+	 * 1 for a modifier that takes nothing off, and for a reduction of every hit, which the modifier
+	 * registers as a value instead. `ModifierManager.GetDamageLeftScale` puts the parent's together.
+	 */
+	public GetIncomingScale(_source: Nullable<Ability>): number
 }

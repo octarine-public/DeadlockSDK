@@ -41,6 +41,8 @@ declare class ModifierStore {
 	public static readonly globalStorage: Map<number, ModifierStore>
 	/** The modifier whose {@link SubclassID} is `subClassID`, or {@link empty} for none. */
 	public static GetStoreBySubclassID(subClassID: number): ModifierStore
+	/** The modifier whose {@link QualifiedName} is `name`, or {@link empty} for none. */
+	public static GetStoreByName(name: string): ModifierStore
 	/** The modifier's own name, without the entry that declares it. */
 	public readonly Name: string
 	/**
@@ -71,7 +73,8 @@ declare class ModifierStore {
 	 * The values the modifier's own data gives its wearer (`m_vecModifierValues`,
 	 * `m_vecScriptValues`): a rune's spirit power that grows with the match, a statue's permanent
 	 * spirit or resistance, a cooldown pickup's reduction. Items give theirs through their own
-	 * data, not their modifiers'.
+	 * data, not their modifiers'. Gravity, which the data writes as a multiplier, is the percent
+	 * it changes by: 60 for the 1.6 of a hero full of turkey.
 	 */
 	public readonly Values: ReadonlyMap<EModifierValue, IModifierValueRange>
 	/**
@@ -82,10 +85,10 @@ declare class ModifierStore {
 	public readonly AutoRegistered: readonly string[]
 	/**
 	 * A number field at the top level of the modifier's data, such as a hero gravity
-	 * modifier's `m_flGravityChange`; 0 where it has none. {@link ValueAt} reads the values the
-	 * data lists for its wearer.
+	 * modifier's `m_flGravityChange`; `otherwise` where it has none, 0 by default.
+	 * {@link ValueAt} reads the values the data lists for its wearer.
 	 */
-	public GetClassValue(field: string): number
+	public GetClassValue(field: string, otherwise?: number): number
 	/** Whether wearing this modifier sets `state`, as its data declares it. */
 	public EnablesState(state: EModifierState): boolean
 	/** `value` of this modifier gained at match minute `minute`; 0 for one it does not give. */

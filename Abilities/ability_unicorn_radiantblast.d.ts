@@ -19,4 +19,10 @@ declare class ability_unicorn_radiantblast extends Ability {
 	 * 10.8 m.
 	 */
 	public CanHit(target: Entity): boolean
+	/**
+	 * What the flare's mark adds to one of Celeste's shots, as it lands on `target` through its
+	 * spirit resistance: `Damage`, no more on the head and no less from afar. 0 on a target the
+	 * flare has not marked.
+	 */
+	public GetBulletProcDamage(target: PlayerPawn): number
 }

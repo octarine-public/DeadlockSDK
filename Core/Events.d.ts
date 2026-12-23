@@ -67,7 +67,6 @@ interface EventsMap {
 	ServerTick: [
 		tick: number,
 		hostComputationTime: number,
-		hostFrameTimeStdDeviation: number,
 		hostComputationTimeStdDeviation: number,
 		legacyHostLoss: number,
 		hostUnfilteredFrameTime: number,

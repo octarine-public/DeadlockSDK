@@ -57,14 +57,13 @@ declare const EInputBitMask: {
 	IN_ABILITY3: bigint
 	IN_ABILITY4: bigint
 	/**
-	 * The key of the active item in `ESlot_ActiveItem_1`; `IN_ITEM2` to `IN_ITEM4` are the next
-	 * three bits and slots (`Ability.KeyMask`).
+	 * The key of the active item in `ESlot_ActiveItem_1`; `IN_ITEM2` to `IN_ITEM5` are the next
+	 * four bits and slots (`Ability.KeyMask`).
 	 */
 	IN_ITEM1: bigint
 	IN_ITEM2: bigint
 	IN_ITEM3: bigint
 	IN_ITEM4: bigint
-	/** No ability's `KeyMask` is it: active item slots end at `ESlot_ActiveItem_4`. */
 	IN_ITEM5: bigint
 	/** The parry key (`citadel_ability_melee_parry.KeyMask`); a tap of it is a parry press. */
 	IN_ABILITY_HELD: bigint

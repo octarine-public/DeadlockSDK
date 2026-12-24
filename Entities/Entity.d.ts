@@ -93,8 +93,8 @@ declare class Entity {
 	/** A height offset. The SDK leaves it at 0 and reads it nowhere. */
 	public DeltaZ: number
 	/**
-	 * Scale of the entity's model; 1 until the server sends one. It also scales where the
-	 * entities attached to this one stand.
+	 * Scale of the entity's model; 1 until the server sends one. {@link BoundingBox} has it in
+	 * already. It also scales where the entities attached to this one stand.
 	 */
 	public ModelScale: number
 	/**
@@ -183,10 +183,11 @@ declare class Entity {
 	 */
 	public readonly NetworkedVelocity: Vector3
 	/**
-	 * The entity's box as offsets from {@link VisualPosition}: the collision hull's sides and
-	 * floor once the hull arrives, with the top raised to the model's where that stands taller,
-	 * and the model's own bounds while no hull has come. Before either, a placeholder 100 units
-	 * wide and 50 tall from the first model update, and all zero before that.
+	 * The entity's box in world units, as offsets from {@link VisualPosition}, with
+	 * {@link ModelScale} already in it: the collision hull's sides and floor once the hull
+	 * arrives, with the top raised to the model's where that stands taller, and the model's own
+	 * bounds while no hull has come. Before either, a placeholder 100 units wide and 50 tall from
+	 * the first model update, and all zero before that.
 	 */
 	public readonly BoundingBox: AABB
 	/**
@@ -575,10 +576,11 @@ declare class Entity {
 	 */
 	public IsEnemy(ent?: Entity): boolean
 	/**
-	 * Takes a corner of the networked collision hull, as an offset from the entity's position,
-	 * into {@link BoundingBox}. Nothing changes until both corners have arrived and make a box of
-	 * positive size; from then on the hull gives the box its sides and floor, and the model's
-	 * bounds raise its top where they stand taller. The SDK calls it on every hull update.
+	 * Takes a corner of the networked collision hull, as an offset from the entity's position
+	 * before {@link ModelScale}, into {@link BoundingBox}. Nothing changes until both corners have
+	 * arrived and make a box of positive size; from then on the hull gives the box its sides and
+	 * floor, and the model's bounds raise its top where they stand taller. The SDK calls it on
+	 * every hull update.
 	 */
 	public OnHullChanged(mins?: Vector3, maxs?: Vector3): void
 	/**

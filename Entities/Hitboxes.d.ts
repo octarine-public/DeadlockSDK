@@ -7,7 +7,10 @@
  * bounding box standing in for all of them.
  */
 declare class WorldHitbox {
-	/** The bone this hitbox rides, which is what maps it to a body part. */
+	/**
+	 * The bone this hitbox rides, which is what maps it to a body part; empty for one the model
+	 * places by its own origin.
+	 */
 	public BoneName: string
 	/** Which damage group a hit here lands in, and so which multiplier it takes. */
 	public GroupID: number

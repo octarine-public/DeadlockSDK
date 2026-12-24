@@ -55,12 +55,19 @@ declare class MiscStore {
 	/** The entry's model path (`m_hModel`); `models/dev/error.vmdl` where it names none. */
 	public readonly ModelName: string
 	/**
-	 * Seconds into the match a pickup spawner first spawns at (`m_flInitialSpawnTime`): below 0
-	 * where it spawns nothing on its own, 0 where the data declares none.
+	 * Seconds into the match a pickup spawner first spawns at (`m_flInitialSpawnTime`, or
+	 * `m_flSpawnDelay` of a `PickupSpawner`): below 0 where it spawns nothing on its own, 0 where
+	 * the data declares none.
 	 */
 	public readonly InitialSpawnTime: number
+	/** What stands in for {@link InitialSpawnTime} on a practice map; 0 where the data has none. */
+	public readonly InitialSpawnTimeTest: number
 	/** Seconds between a pickup spawner's spawns (`m_flRespawnTime`); 0 where it has none. */
 	public readonly SpawnInterval: number
+	/** What stands in for {@link SpawnInterval} on a practice map; 0 where the data has none. */
+	public readonly SpawnIntervalTest: number
+	/** The name of the entry a `PickupSpawner` spawns (`m_sPickup`); empty where it has none. */
+	public readonly PickupName: string
 	/**
 	 * Whether melee, bullets, abilities or a slide damage the breakable prop; false for one that
 	 * nothing breaks, and for an entry that is no prop.

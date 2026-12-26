@@ -3,11 +3,11 @@
 	"game": "deadlock",
 	"dir": "DeadlockSDK",
 	"layers": {
-		"shared-sdk": "b3f7051",
-		"source2-sdk": "2dade12",
-		"menu-sdk": "ef076b9",
-		"deadlock-sdk": "782f2eb"
+		"shared-sdk": "adc9b24",
+		"source2-sdk": "66a9f31",
+		"menu-sdk": "94607b5",
+		"deadlock-sdk": "708a5e5"
 	},
 	"files": 777,
-	"treeHash": "sha256:a1182ead23dfe16c39aa70efa70377f2470bd67472840e42fa7c24b84e6196a4"
+	"treeHash": "sha256:799d75508daefab75d909e9baf9f74f2e4e22fb088dbc81562539a5f559e3ad7"
 }

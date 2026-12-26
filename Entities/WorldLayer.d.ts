@@ -2,8 +2,8 @@
 /**
  * A named layer of the map that the server shows and hides. `WorldLayerVisibilityChanged` fires
  * with {@link LayerName} and the new state when {@link WorldLayerVisible} changes, and with
- * `false` when a shown layer's entity goes away; `world_layer_base` is reported shown once the
- * map data has loaded.
+ * `false` when a shown layer's entity goes away. Once the map data has loaded, `world_layer_base`
+ * is reported shown, and with it every layer already shown by then.
  */
 declare class WorldLayer extends Entity {
 	/** The name of the world the layer belongs to. */

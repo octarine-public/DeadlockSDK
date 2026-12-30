@@ -11,7 +11,7 @@ declare class CGameRules extends Entity {
 	 */
 	public RawGameTime: number
 	/**
-	 * The match's id, as `GameCoordinator.CommendPlayerFromMatch` and `ReportPlayerFromMatch`
+	 * The match's id, as `GCMessages.CommendPlayerFromMatch` and `ReportPlayerFromMatch`
 	 * take it; 0n until the server sends it.
 	 */
 	public readonly MatchID: bigint

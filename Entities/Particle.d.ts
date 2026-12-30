@@ -32,16 +32,19 @@ declare class Particle {
 	public readonly Attachment: ParticleAttachment
 	/** The entity the particle is created on. */
 	public readonly AttachedTo: Entity
-	/** The control points as last set, by index. */
+	/** The control points as last set, by index; one bound to an entity is not among them. */
 	public readonly ControlPoints: Map<number, Vector3>
+	/** The angles control points were last turned to, by index; one never turned is not among them. */
+	public readonly ControlPointAngles: Map<number, QAngle>
 	/** Whether the game holds the particle. */
 	public get IsValid(): boolean
 	/** Whether {@link Destroy} was called. */
 	public get IsDestroyed(): boolean
 	/**
 	 * Sets control point `id` to `param`, turned into a vector as {@link ControlPoint} describes.
-	 * Changes nothing when the point already holds that vector, after {@link Destroy}, or once the
-	 * game has failed to create the particle.
+	 * Its orientation stays as it was; a point bound to an entity is let go of it. Changes nothing
+	 * when the point already holds that vector, after {@link Destroy}, or once the game has failed
+	 * to create the particle.
 	 */
 	public SetControlPoint(id: number, param: ControlPoint): void
 	/**
@@ -50,6 +53,29 @@ declare class Particle {
 	 * particle.SetControlPoints([1, Color.Red], [2, 0.5], [3, hero])
 	 */
 	public SetControlPoints(...controlPoints: ControlPointParam[]): void
-	/** Removes the particle from the game and from its manager. */
-	public Destroy(): void
+	/**
+	 * Turns control point `id` to `angles`, in degrees: the axes an effect's local offsets and
+	 * directions are laid along. Its position stays as it was; a point that has none of its own, or
+	 * is bound to an entity, is put where {@link AttachedTo} stands now. `false` when the particle is
+	 * gone or the client cannot turn a control point.
+	 * @example
+	 * rain.SetControlPoint(0, above)
+	 * rain.SetControlPointOrientation(0, new QAngle(60, CameraSDK.Angles.y, 0))
+	 */
+	public SetControlPointOrientation(id: number, angles: QAngle): boolean
+	/**
+	 * Has control point `id` follow `entity`, position and orientation, every frame until it is set
+	 * or turned again. `attachment` is where on the entity: its origin, over its head
+	 * (`PATTACH_OVERHEAD_FOLLOW`), its middle (`PATTACH_CENTER_FOLLOW`), or with
+	 * `PATTACH_POINT_FOLLOW` the attachment of its model called `name`. Does nothing while the game
+	 * does not have the entity.
+	 * @example
+	 * particle.BindControlPoint(0, hero, ParticleAttachment.PATTACH_OVERHEAD_FOLLOW)
+	 */
+	public BindControlPoint(id: number, entity: Entity, attachment?: ParticleAttachment, name?: string): void
+	/**
+	 * Removes the particle from the game and from its manager. With `immediate` false it only stops
+	 * emitting, and what it has emitted plays out.
+	 */
+	public Destroy(immediate?: boolean): void
 }

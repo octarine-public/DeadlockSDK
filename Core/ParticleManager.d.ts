@@ -37,10 +37,10 @@ declare class ParticlesSDK implements IParticleOwner {
 	/** Sets each `[id, point]` pair on the particle under `key`; nothing when there is none. */
 	public SetControlPointsByKey(key: any, ...points: ControlPointParam[]): void
 	/**
-	 * Removes the particle under `key` from the game and from {@link AllParticles}; nothing when
-	 * there is none.
+	 * Removes the particle under `key` from the game and from {@link AllParticles}, letting what it
+	 * has emitted play out with `immediate` false; nothing when there is none.
 	 */
-	public DestroyByKey(key: any): void
-	/** Removes every particle of this set from the game and from {@link AllParticles}. */
-	public DestroyAll(): void
+	public DestroyByKey(key: any, immediate?: boolean): void
+	/** {@link DestroyByKey} for every particle of this set. */
+	public DestroyAll(immediate?: boolean): void
 }

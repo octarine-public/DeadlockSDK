@@ -1,4 +1,24 @@
 // AUTO-GENERATED - do not edit.
+/** A mod kept on disk. */
+interface StoredMod {
+	/** The site it came from, such as `"gamebanana"`, or `"local"` for one of the player's own. */
+	readonly source: string
+	/** The id its archive has on that site; for the player's own the same while its file is there. */
+	readonly id: string
+	/** What the file or directory the player put in is called, `""` for a mod of a site. */
+	readonly name: string
+	/** How many bytes its files take on disk. */
+	readonly size: number
+	/** Its packs; a call names one by its index here. */
+	readonly parts: readonly ModPart[]
+}
+/** What came of a scan of the player's folder. */
+interface ModFolderScan {
+	/** Every mod on disk, as a list of the store has them. */
+	readonly mods: StoredMod[]
+	/** What is in the folder and is no mod. */
+	readonly refused: RefusedMod[]
+}
 /** How a hitbox is shaped, matching the model's own declaration. */
 type EHitboxShape = EHitboxShape.Box | EHitboxShape.Sphere | EHitboxShape.Capsule
 declare namespace EHitboxShape {
@@ -32,6 +52,22 @@ interface ModelData {
 	 * is kept. Each call builds the whole answer anew, so keep the result.
 	 */
 	getHitboxSets(): ModelHitboxSet[]
+}
+/** One pack of a mod's archive: an author ships variants to pick from, and extras, as packs. */
+interface ModPart {
+	/** The pack's file name in the archive. */
+	readonly name: string
+	/** The game's files it replaces, by their paths, in lower case. */
+	readonly files: readonly string[]
+	/** How many of the game's files in it were left out: scripts, layouts and other rules. */
+	readonly skipped: number
+}
+/** Something in the player's folder of mods that is no mod. */
+interface RefusedMod {
+	/** What the file or directory is called. */
+	readonly name: string
+	/** Why, in the word a failed call of the store rejects with. */
+	readonly reason: string
 }
 /** One named set of a model's hitboxes, an entry of what `ModelData.getHitboxSets` returns. */
 declare interface ModelHitboxSet {

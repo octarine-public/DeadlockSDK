@@ -546,10 +546,11 @@ interface EventsMap {
 	/** Fires for each damage report the server sends this client; `damage` is the report. */
 	UnitDamage: [damage: UnitDamage]
 	/**
-	 * Fires while the client downloads a mod asked for through `ModStoreSDK.Install`: `bytes` of
-	 * the archive `id` of the site `source` are in.
+	 * Fires while the client downloads a mod asked for through `ModStoreSDK.Install` or a sound
+	 * through `ModStoreSDK.Preview`: `bytes` of the file `id` of the site `source` are in, of
+	 * `total`, which is 0 until it is known.
 	 */
-	ModStoreProgress: [source: string, id: string, bytes: number]
+	ModStoreProgress: [source: string, id: string, bytes: number, total: number]
 }
 
 /**
@@ -582,5 +583,5 @@ interface NativeEventsMap {
 	 */
 	GCStartMatchmaking: [buf: ArrayBuffer]
 	/** Fires while the client downloads a mod; `Events` hands it on under the same name. */
-	ModStoreProgress: [source: string, id: string, bytes: number]
+	ModStoreProgress: [source: string, id: string, bytes: number, total: number]
 }

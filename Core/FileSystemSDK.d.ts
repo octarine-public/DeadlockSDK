@@ -24,8 +24,8 @@ interface CFileSystem {
 	EnableRedirects(enable: boolean): void
 	/**
 	 * Whether the game takes a change of `file`'s redirect while a map is on, by the file's ending:
-	 * materials, textures, sound events, Panorama's styles and images at once, sounds and particles
-	 * the next time one starts. The rest it takes at the next load.
+	 * materials, textures, sound events, Panorama's styles, layouts, scripts and images at once,
+	 * sounds and particles the next time one starts. The rest it takes at the next load.
 	 * @example
 	 * FileSystemSDK.AppliesLive("sounds/ui/match_start_01.vsnd_c")
 	 */

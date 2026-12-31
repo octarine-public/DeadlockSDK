@@ -20,7 +20,7 @@ interface CModStore {
 	 * `ModStoreProgress` event counts its bytes; the download goes on if the game closes.
 	 */
 	Install(source: string, id: string, checksum: string, size: number): Promise<StoredMod>
-	/** Stops a download, whose own call then rejects as `"cancelled"`. */
+	/** Stops a download of {@link Install} or {@link Preview}, whose own call then rejects as `"cancelled"`. */
 	Cancel(source: string, id: string): Promise<void>
 	/** Deletes a mod's files, and what the player had put into the folder if it is their own. */
 	Remove(source: string, id: string): Promise<void>
@@ -41,7 +41,8 @@ interface CModStore {
 	/**
 	 * Brings the sound a site lets people listen to before they install a mod, `id` being the name
 	 * of its MP3 there, and answers with the path of a sound file of the game: redirect a sound to
-	 * it (see {@link FileSystemSDK}) and play that. It lasts until the client starts again.
+	 * it (see {@link FileSystemSDK}) and play that. It lasts until the client starts again. The
+	 * `ModStoreProgress` event counts its bytes.
 	 * @example
 	 * const file = await ModStoreSDK.Preview("gamebanana", "preview_789a3.mp3")
 	 * FileSystemSDK.AddRedirectList("my-script", { "sounds/ui/ui_shop_open_01.vsnd_c": file })

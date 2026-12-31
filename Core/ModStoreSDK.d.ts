@@ -1,7 +1,7 @@
 // AUTO-GENERATED - do not edit.
 /**
  * The mods kept on this machine, which outlive a game session: those scripts install from a site
- * and those the player puts into a folder. {@link FileSystemSDK} and {@link HeroModelsSDK} bring
+ * and those the player puts into a folder. {@link FileSystemSDK} and {@link ModelsSDK} bring
  * their files into the game. A call that fails rejects with an
  * error whose message is one word: `"network"`, `"gone"` (the site has the file no more),
  * `"mismatch"` (another file came), `"archive"` (damaged or locked), `"empty"` (nothing for the

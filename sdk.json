@@ -4,10 +4,10 @@
 	"dir": "DeadlockSDK",
 	"layers": {
 		"shared-sdk": "bc6797a",
-		"source2-sdk": "514ba5d",
+		"source2-sdk": "a6487ec",
 		"menu-sdk": "b9ac590",
-		"deadlock-sdk": "1c0a929"
+		"deadlock-sdk": "b8ac1b2"
 	},
 	"files": 782,
-	"treeHash": "sha256:1173279f17e53f502ee1a87037fb2f64171be7d4a90bec9b08cb547d7818d3ed"
+	"treeHash": "sha256:f988330297da4e89ba0a6b6b532e98277e7364f1ef47f1a7b8b80b68f749d99c"
 }
